@@ -118,6 +118,8 @@ bun run serve:ssr:angular22
 
 Build artifacts land in `dist/angular22`.
 
+The local SSR server listens on <http://localhost:4000>. Override the port with `PORT=4314 bun run serve:ssr:angular22`. If you access it through a LAN IP or another hostname, allow it with `SSR_ALLOWED_HOSTS=192.168.1.50,my-host.local`. On Vercel the app uses the exported Fetch handler instead of opening a listener.
+
 ### Scripts
 
 | Script                | Description                     |
