@@ -150,13 +150,21 @@ export class GlobalData {
   });
 
   switchLanguage(): void {
-    this.selectedLanguage.set(this.selectedLanguage() === 'es' ? 'en' : 'es');
-    this.translate.use(this.selectedLanguage());
-    this.localStorage.setItem('language', this.selectedLanguage());
+    const next = this.selectedLanguage() === 'es' ? 'en' : 'es';
+    this.selectedLanguage.set(next);
+    this.translate.use(next);
+    this.localStorage.setItem('language', next);
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = next;
+    }
   }
 
   switchTheme(): void {
-    this.selectedTheme.set(this.selectedTheme() === 'dark' ? 'light' : 'dark');
-    this.localStorage.setItem('theme', this.selectedTheme());
+    const next = this.selectedTheme() === 'dark' ? 'light' : 'dark';
+    this.selectedTheme.set(next);
+    this.localStorage.setItem('theme', next);
+    if (typeof document !== 'undefined') {
+      document.documentElement.setAttribute('theme', next);
+    }
   }
 }

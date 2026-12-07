@@ -9,7 +9,7 @@ import { Meta, Title } from '@angular/platform-browser';
   imports: [RouterOutlet],
   template: `
     <div
-      class="overflow-hidden h-screen flex flex-col"
+      class="min-h-screen flex flex-col bg-[color:var(--paper)] text-[color:var(--ink)]"
       [attr.theme]="globalService.selectedTheme()"
     >
       <router-outlet />
@@ -43,12 +43,17 @@ export class AppComponent {
         const theme = this.globalService.selectedTheme();
         document.documentElement.setAttribute('theme', theme);
       });
+
+      effect(() => {
+        const lang = this.globalService.selectedLanguage();
+        document.documentElement.lang = lang;
+      });
     }
 
     // SEO: Set title and meta tags (SSR-safe)
-    const appTitle = 'Gabriel Mejía | Senior Angular 22 Developer';
+    const appTitle = 'Gabriel Mejía — Senior Angular 22 Developer';
     const description =
-      'Senior Frontend Developer specialized in Angular 22, TypeScript, Signals, SSR and zoneless change detection. Portfolio, projects and contact.';
+      'Senior Frontend Developer specialized in Angular 22, TypeScript, Signals, SSR and zoneless change detection. Portfolio, live projects, experience and contact.';
 
     this.title.setTitle(appTitle);
 

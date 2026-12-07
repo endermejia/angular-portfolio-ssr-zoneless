@@ -1,20 +1,30 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  inject,
-  signal,
-  computed,
+  DestroyRef,
+  PLATFORM_ID,
   Pipe,
   PipeTransform,
+  afterNextRender,
+  computed,
+  inject,
+  signal,
 } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { GlobalData } from '../../services';
 import { TranslatePipe } from '@ngx-translate/core';
+import { GlobalData, SmoothScrollService } from '../../services';
 import { ScrollRevealDirective } from '../../directives/scroll-reveal.directive';
+import {
+  ScrollTelemetryComponent,
+  TelemetrySection,
+} from '../scroll-telemetry/scroll-telemetry';
+import { FooterStageComponent } from '../footer-stage/footer-stage';
+import { GithubGraphComponent } from '../github-graph/github-graph';
 
 @Pipe({ name: 'safeUrl' })
 export class SafeUrlPipe implements PipeTransform {
-  private sanitizer = inject(DomSanitizer);
+  private readonly sanitizer = inject(DomSanitizer);
   transform(url: string | undefined): SafeResourceUrl {
     return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : '';
   }
@@ -22,19 +32,24 @@ export class SafeUrlPipe implements PipeTransform {
 
 @Pipe({ name: 'expDate' })
 export class ExpDatePipe implements PipeTransform {
-  private global = inject(GlobalData);
-  transform(isoStr: string | undefined): string {
+  transform(isoStr: string | undefined, language: 'es' | 'en' = 'es'): string {
     if (!isoStr) return '';
     const date = new Date(isoStr);
-    const lang = this.global.selectedLanguage() === 'es' ? 'es-ES' : 'en-US';
-    return new Intl.DateTimeFormat(lang, { month: 'short', year: 'numeric' }).format(date);
+    const locale = language === 'es' ? 'es-ES' : 'en-US';
+    return new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
   }
 }
 
 @Pipe({ name: 'expDuration' })
 export class ExpDurationPipe implements PipeTransform {
-  private global = inject(GlobalData);
-  transform(startStr: string, endStr?: string): string {
+  transform(
+    startStr: string,
+    endStr?: string,
+    language: 'es' | 'en' = 'es',
+  ): string {
     const start = new Date(startStr);
     const end = endStr ? new Date(endStr) : new Date();
     const yearsDiff = end.getFullYear() - start.getFullYear();
@@ -43,32 +58,48 @@ export class ExpDurationPipe implements PipeTransform {
     if (totalMonths < 1) totalMonths = 1;
     const years = Math.floor(totalMonths / 12);
     const months = totalMonths % 12;
-    const isEs = this.global.selectedLanguage() === 'es';
-    const parts = [];
-    if (years > 0) parts.push(years === 1 ? (isEs ? '1 año' : '1 yr') : `${years} ${isEs ? 'años' : 'yrs'}`);
-    if (months > 0) parts.push(months === 1 ? (isEs ? '1 mes' : '1 mo') : `${months} ${isEs ? 'meses' : 'mos'}`);
+    const isEs = language === 'es';
+    const parts: string[] = [];
+    if (years > 0) {
+      parts.push(
+        years === 1
+          ? isEs
+            ? '1 año'
+            : '1 yr'
+          : `${years} ${isEs ? 'años' : 'yrs'}`,
+      );
+    }
+    if (months > 0) {
+      parts.push(
+        months === 1
+          ? isEs
+            ? '1 mes'
+            : '1 mo'
+          : `${months} ${isEs ? 'meses' : 'mos'}`,
+      );
+    }
     return parts.join(' ');
   }
 }
 
 interface Experience {
+  id: string;
   company: string;
   role: string;
   employment: string;
   startDate: string;
   endDate?: string;
   location?: string;
-  descriptionKey?: string;
-  skills?: string[];
+  descriptionKey: string;
+  skills: string[];
 }
 
 interface Certification {
   title: string;
   issuer: string;
   issueDate: string;
-  credentialUrl?: string;
-  logo?: string;
-  skills?: string[];
+  credentialUrl: string;
+  skills: string[];
 }
 
 interface Tag {
@@ -77,49 +108,92 @@ interface Tag {
 }
 
 interface Project {
+  id: string;
   name: string;
+  descriptionKey: string;
   repoUrl: string;
-  siteUrl?: string;
-  siteName?: string;
-  tags?: Tag[];
-  bgImage?: string;
+  siteUrl: string;
+  siteName: string;
+  tags: Tag[];
 }
 
 @Component({
   selector: 'app-home',
-  imports: [TranslatePipe, SafeUrlPipe, ExpDatePipe, ExpDurationPipe, ScrollRevealDirective],
+  imports: [
+    TranslatePipe,
+    SafeUrlPipe,
+    ExpDatePipe,
+    ExpDurationPipe,
+    ScrollRevealDirective,
+    ScrollTelemetryComponent,
+    FooterStageComponent,
+    GithubGraphComponent,
+  ],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'contents' },
+  host: { class: 'block' },
 })
 export class HomeComponent {
-  protected readonly github = signal('https://github.com/endermejia');
-  protected readonly linkedin = signal('https://www.linkedin.com/in/gabrimejia/');
-  protected readonly instagram = signal('https://www.instagram.com/gabri.mejia/');
+  private readonly platformId = inject(PLATFORM_ID);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly global = inject(GlobalData);
+  protected readonly smoothScroll = inject(SmoothScrollService);
 
-  // Project Carousel State
-  protected readonly currentProjectIndex = signal(2);
+  protected readonly github = signal('https://github.com/endermejia');
+  protected readonly linkedin = signal(
+    'https://www.linkedin.com/in/gabrimejia/',
+  );
+  protected readonly instagram = signal(
+    'https://www.instagram.com/gabri.mejia/',
+  );
+
+  protected readonly mobileMenuOpen = signal(false);
+
+  protected readonly coreStack = [
+    'Angular 22',
+    'Signals',
+    'Zoneless',
+    'SSR',
+    'TypeScript',
+    'RxJS',
+    'Tailwind CSS',
+    'a11y · i18n',
+  ];
+
+  protected readonly telemetrySections = computed<TelemetrySection[]>(() => {
+    const isEs = this.global.selectedLanguage() === 'es';
+    return [
+      { id: 'profile', number: '01', label: isEs ? 'Perfil' : 'Profile' },
+      {
+        id: 'experience',
+        number: '02',
+        label: isEs ? 'Experiencia' : 'Experience',
+      },
+      { id: 'projects', number: '03', label: isEs ? 'Proyectos' : 'Projects' },
+      {
+        id: 'certifications',
+        number: '04',
+        label: isEs ? 'Credenciales' : 'Credentials',
+      },
+      { id: 'contact', number: '05', label: isEs ? 'Contacto' : 'Contact' },
+    ];
+  });
+
+  protected readonly activeSectionObj = computed(() => {
+    const activeId = this.smoothScroll.activeSectionId();
+    return (
+      this.telemetrySections().find((s) => s.id === activeId) ??
+      this.telemetrySections()[0]
+    );
+  });
+
+  protected readonly currentProjectIndex = signal(0);
 
   protected readonly currentProject = computed(() => {
     const projs = this.projects();
     return projs[this.currentProjectIndex() % projs.length];
   });
-
-  protected nextProject(): void {
-    const total = this.projects().length;
-    this.currentProjectIndex.update((i) => (i + 1) % total);
-  }
-
-  protected prevProject(): void {
-    const total = this.projects().length;
-    this.currentProjectIndex.update((i) => (i - 1 + total) % total);
-  }
-
-  protected goToProject(index: number): void {
-    this.currentProjectIndex.set(index);
-  }
 
   protected readonly totalYearsExperience = computed(() => {
     const exps = this.experiences();
@@ -137,35 +211,46 @@ export class HomeComponent {
 
   protected readonly experiences = signal<Experience[]>([
     {
+      id: 'inetum',
       company: 'Inetum',
       role: 'Senior Angular Developer',
       employment: 'Full-time',
       startDate: '2025-06-01',
-      location: 'Principado de Asturias',
+      location: 'Asturias, Spain',
       descriptionKey: 'home.experience.inetum',
-      skills: ['Angular 22', 'SSR', 'Zoneless', 'Angular Material', 'i18n', 'Signals'],
+      skills: [
+        'Angular 22',
+        'SSR',
+        'Zoneless',
+        'Angular Material',
+        'i18n',
+        'Signals',
+      ],
     },
     {
+      id: 'convotis',
       company: 'CONVOTIS Iberia',
       role: 'Angular Developer',
       employment: 'Full-time',
       startDate: '2024-06-01',
       endDate: '2025-06-01',
-      location: 'Spain',
+      location: 'Alicante, Spain',
       descriptionKey: 'home.experience.convotis',
       skills: ['Angular 19', 'PrimeNG', 'RxJS', 'Signals'],
     },
     {
+      id: 'clavei',
       company: 'Clavei - CLAVE INFORMATICA S.L.',
       role: 'Angular Developer',
       employment: 'Full-time',
       startDate: '2023-09-01',
       endDate: '2024-05-01',
-      location: 'Spain',
+      location: 'Alicante, Spain',
       descriptionKey: 'home.experience.clavei',
       skills: ['Angular 19', 'PrimeNG', 'RxJS', 'Signals'],
     },
     {
+      id: 'ricoh',
       company: 'Ricoh España',
       role: 'Senior Frontend Developer',
       employment: 'Full-time',
@@ -176,6 +261,7 @@ export class HomeComponent {
       skills: ['Angular', 'TypeScript', 'HTML', 'CSS'],
     },
     {
+      id: 'nttdata',
       company: 'NTT DATA',
       role: 'Frontend Developer',
       employment: 'Full-time',
@@ -192,59 +278,65 @@ export class HomeComponent {
       title: 'Legacy Responsive Web Design',
       issuer: 'freeCodeCamp',
       issueDate: 'Oct 2020',
-      credentialUrl: 'https://www.freecodecamp.org/certification/endermejia/responsive-web-design',
+      credentialUrl:
+        'https://www.freecodecamp.org/certification/endermejia/responsive-web-design',
       skills: ['HTML', 'CSS', 'Responsive Design'],
     },
     {
       title: 'JavaScript Algorithms and Data Structures',
       issuer: 'freeCodeCamp',
       issueDate: 'Oct 2020',
-      credentialUrl: 'https://www.freecodecamp.org/certification/endermejia/javascript-algorithms-and-data-structures',
+      credentialUrl:
+        'https://www.freecodecamp.org/certification/endermejia/javascript-algorithms-and-data-structures',
       skills: ['JavaScript', 'Algorithms', 'Data Structures'],
     },
   ]);
 
   protected readonly projects = signal<Project[]>([
     {
+      id: 'climbeast',
       name: 'ClimBeast | fanatic community',
+      descriptionKey: 'home.projects.desc.climbeast',
       repoUrl: 'https://github.com/endermejia/local-walls',
       siteUrl: 'https://climbeast.com',
       siteName: 'climbeast.com',
       tags: [
         { name: 'Angular 22', icon: 'https://cdn.simpleicons.org/angular' },
         { name: 'Taiga UI' },
-        { name: 'Signal' },
+        { name: 'Signals' },
         { name: 'Zoneless' },
         { name: 'SSR' },
-        { name: 'I18n' },
-        { name: 'Accessibility' },
-        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript' },
-        { name: 'Tailwind', icon: 'https://cdn.simpleicons.org/tailwindcss' },
+        { name: 'i18n' },
+        { name: 'a11y' },
+        {
+          name: 'TypeScript',
+          icon: 'https://cdn.simpleicons.org/typescript',
+        },
+        {
+          name: 'Tailwind',
+          icon: 'https://cdn.simpleicons.org/tailwindcss',
+        },
       ],
     },
     {
+      id: 'nhoanoir',
       name: 'Nhoa Noir | Fotografía',
+      descriptionKey: 'home.projects.desc.nhoanoir',
       repoUrl: 'https://github.com/endermejia/astro-photographer',
       siteUrl: 'https://www.nhoasanchez.com/',
-      siteName: 'www.nhoasanchez.com',
-      bgImage: 'https://www.nhoasanchez.com/assets/images/og-image.jpg',
+      siteName: 'nhoasanchez.com',
       tags: [
         { name: 'Astro', icon: 'https://cdn.simpleicons.org/astro' },
-        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript' },
+        {
+          name: 'TypeScript',
+          icon: 'https://cdn.simpleicons.org/typescript',
+        },
       ],
     },
     {
-      name: 'Gabriel Mejía | Portfolio Adventure',
-      repoUrl: 'https://github.com/endermejia/pix',
-      siteUrl: 'https://gabriel-mejia.vercel.app/',
-      siteName: 'gabriel-mejia.vercel.app',
-      tags: [
-        { name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs' },
-        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript' },
-      ],
-    },
-    {
+      id: 'clubescalada',
       name: 'Club Escalada Costa Blanca',
+      descriptionKey: 'home.projects.desc.clubescalada',
       repoUrl: 'https://github.com/endermejia/club-escalada-costa-blanca',
       siteUrl: 'https://clubescaladacostablanca.com/#/blog',
       siteName: 'clubescaladacostablanca.com',
@@ -254,80 +346,107 @@ export class HomeComponent {
       ],
     },
     {
-      name: 'Reform Caravan',
-      repoUrl: 'https://github.com/endermejia/reformcaravan',
-      siteUrl: 'https://reformcaravan.vercel.app/',
-      siteName: 'reformcaravan.vercel.app',
-      tags: [
-        { name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs' },
-        { name: 'React', icon: 'https://cdn.simpleicons.org/react' },
-        { name: 'Tailwind CSS', icon: 'https://cdn.simpleicons.org/tailwindcss' },
-        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript' },
-      ],
-    },
-    {
+      id: 'sergiosolbes',
       name: 'Sergio Solbes',
+      descriptionKey: 'home.projects.desc.sergiosolbes',
       repoUrl: 'https://github.com/endermejia/sergio-solbes',
       siteUrl: 'https://www.sergio-solbes-ferri.com/',
       siteName: 'sergio-solbes-ferri.com',
       tags: [
         { name: 'Astro', icon: 'https://cdn.simpleicons.org/astro' },
-        { name: 'Tailwind CSS', icon: 'https://cdn.simpleicons.org/tailwindcss' },
-        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript' },
-      ],
-    },
-    {
-      name: 'Gripco',
-      repoUrl: 'https://github.com/endermejia/gripco',
-      siteUrl: 'https://gripco.vercel.app/',
-      siteName: 'gripco.vercel.app',
-      tags: [
-        { name: 'Next.js', icon: 'https://cdn.simpleicons.org/nextdotjs' },
-        { name: 'React', icon: 'https://cdn.simpleicons.org/react' },
-        { name: 'Tailwind CSS', icon: 'https://cdn.simpleicons.org/tailwindcss' },
-        { name: 'TypeScript', icon: 'https://cdn.simpleicons.org/typescript' },
+        {
+          name: 'Tailwind CSS',
+          icon: 'https://cdn.simpleicons.org/tailwindcss',
+        },
+        {
+          name: 'TypeScript',
+          icon: 'https://cdn.simpleicons.org/typescript',
+        },
       ],
     },
   ]);
 
   protected readonly fccLogo = computed(() =>
     this.global.selectedTheme() === 'light'
-      ? 'https://cdn.simpleicons.org/freecodecamp/black'
-      : 'https://cdn.simpleicons.org/freecodecamp/white',
+      ? 'https://cdn.simpleicons.org/freecodecamp/000000'
+      : 'https://cdn.simpleicons.org/freecodecamp/f5f5f0',
   );
 
-  private readonly expandedExps = signal<Set<Experience>>(new Set());
+  // Open current role (Inetum) by default for immediate depth
+  private readonly expandedExpIds = signal<Set<string>>(new Set(['inetum']));
 
-  protected isExpanded(exp: Experience): boolean {
-    return this.expandedExps().has(exp);
+  constructor() {
+    afterNextRender(() => {
+      if (!isPlatformBrowser(this.platformId)) return;
+      void this.smoothScroll.init();
+
+      this.destroyRef.onDestroy(() => {
+        this.smoothScroll.destroy();
+      });
+    });
   }
 
-  protected toggleExp(exp: Experience, event?: Event): void {
-    if (event) { event.preventDefault(); event.stopPropagation(); }
-    const next = new Set(this.expandedExps());
-    if (next.has(exp)) { next.delete(exp); } else { next.add(exp); }
-    this.expandedExps.set(next);
+  protected isExpanded(id: string): boolean {
+    return this.expandedExpIds().has(id);
   }
 
-  protected onExpKeydown(event: Event, exp: Experience): void {
-    const keyEvent = event as KeyboardEvent;
-    if (keyEvent.key === 'Enter' || keyEvent.key === ' ') {
-      event.preventDefault();
-      this.toggleExp(exp);
+  protected toggleExp(id: string): void {
+    const next = new Set(this.expandedExpIds());
+    if (next.has(id)) {
+      next.delete(id);
+    } else {
+      next.add(id);
+    }
+    this.expandedExpIds.set(next);
+
+    if (isPlatformBrowser(this.platformId)) {
+      window.requestAnimationFrame(() => this.smoothScroll.resize());
     }
   }
 
-  protected readonly langIndex = computed(() => this.global.selectedLanguage() === 'en' ? 0 : 1);
-
-  protected onLangChange(index: number): void {
-    const lang = index === 0 ? 'en' : 'es';
-    if (this.global.selectedLanguage() !== lang) { this.global.switchLanguage(); }
+  protected nextProject(): void {
+    const total = this.projects().length;
+    this.currentProjectIndex.update((i) => (i + 1) % total);
   }
 
-  protected readonly themeIndex = computed(() => this.global.selectedTheme() === 'light' ? 0 : 1);
+  protected prevProject(): void {
+    const total = this.projects().length;
+    this.currentProjectIndex.update((i) => (i - 1 + total) % total);
+  }
 
-  protected onThemeChange(index: number): void {
-    const theme = index === 0 ? 'light' : 'dark';
-    if (this.global.selectedTheme() !== theme) { this.global.switchTheme(); }
+  protected selectProject(index: number, scrollToStage = false): void {
+    this.currentProjectIndex.set(index);
+    if (scrollToStage) {
+      this.scrollTo('#project-stage', -108);
+    }
+  }
+
+  protected scrollToSection(sectionId: string): void {
+    this.mobileMenuOpen.set(false);
+    const headerH = isPlatformBrowser(this.platformId)
+      ? parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue(
+            '--header-h',
+          ),
+        ) || 60
+      : 60;
+    this.smoothScroll.scrollToTarget(`#${sectionId}`, { offset: -headerH });
+  }
+
+  protected scrollToTop(): void {
+    this.mobileMenuOpen.set(false);
+    this.smoothScroll.scrollToTarget(0);
+  }
+
+  protected scrollTo(selector: string, offset = -60): void {
+    this.smoothScroll.scrollToTarget(selector, { offset });
+  }
+
+  protected toggleMobileMenu(): void {
+    this.mobileMenuOpen.update((v) => !v);
+  }
+
+  protected formatIndex(index: number): string {
+    return String(index + 1).padStart(2, '0');
   }
 }

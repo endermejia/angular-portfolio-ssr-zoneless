@@ -1,152 +1,228 @@
-# 🎮 Retro Arcade Developer Portfolio - Angular 22, Zoneless & SSR
+<div align="center">
 
-[![Angular Version](https://img.shields.io/badge/Angular-22.0.4-DD0031?style=flat-square&logo=angular)](https://angular.dev)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9.3-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.1.7-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
-[![Vercel Deployment](https://img.shields.io/badge/Deploy-Vercel-black?style=flat-square&logo=vercel)](https://www.gabrimejia.com/home)
+# Gabriel Mejía — Angular 22 Portfolio
 
-A high-performance, responsive, and SEO-friendly **Retro Arcade Developer Portfolio** template. Built from the ground up with the latest **Angular 22** technologies, featuring a retro 8-bit aesthetic, CRT screen filters, interactive Retro Windows mockups, and fully localized translations.
+**A soft-brutalist, editorial portfolio for a Senior Angular developer.**
+Angular 22 · Signals · Zoneless · SSR · Tailwind CSS 4 · ES/EN · Light & dark
 
-|                  🖥️ Desktop Preview                  |                 📱 Mobile Preview                  |
-| :--------------------------------------------------: | :------------------------------------------------: |
-| ![Desktop Screenshot](public/screenshot-desktop.png) | ![Mobile Screenshot](public/screenshot-mobile.png) |
+[![Live site](https://img.shields.io/badge/Live-gabrimejia.com-E90464?style=for-the-badge&logo=vercel&logoColor=white)](https://www.gabrimejia.com/home)
+[![Angular](https://img.shields.io/badge/Angular-22-DD0031?style=flat-square&logo=angular)](https://angular.dev)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss)](https://tailwindcss.com/)
+[![SSR](https://img.shields.io/badge/SSR-enabled-111111?style=flat-square)](#server-side-rendering)
+[![Zoneless](https://img.shields.io/badge/Zoneless-enabled-111111?style=flat-square)](#-tech-stack)
+[![Deploy](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel)](https://vercel.com)
 
-With love, by Gabri Mejía ❤
+<a href="https://www.gabrimejia.com/home">
+  <img src="docs/screenshots/hero-mockup.webp" alt="Desktop and mobile preview of the portfolio" width="100%" />
+</a>
 
-🚀 **[Live DEMO / Live Preview](https://www.gabrimejia.com/home)**
+**[Live demo](https://www.gabrimejia.com/home)** · [Screenshots](#-screenshots) · [Getting started](#-getting-started) · [Customize](#-customize)
 
----
-
-## 🌟 Visual Theme: Retro Arcade & CRT Aesthetic
-
-This is not just another standard modern portfolio template. It stands out from the crowd with a **classic 80s/90s pixel arcade layout**:
-
-- **CRT Scanlines Effect**: A realistic, non-intrusive CRT monitor scanline overlay and flicker effect.
-- **Windows 98 Style Project Previews**: Interactive desktop windows where visitors can see live iframe previews, minimize, maximize, and interact with your projects directly in a retro-styled window wrapper.
-- **Custom Font Overhaul**: Styled with the beautiful 80s arcade terminal font `'VT323'` and `'Pixelify Sans'` for that nostalgic feel.
-- **Stepping Micro-Animations**: Interactive blocky cards that physically depress on hover and click, emulating physical 8-bit game cartridges and arcade buttons.
+</div>
 
 ---
 
-## 🚀 Key Technical Features
+## 📸 Screenshots
 
-This project serves as a showcase of the latest and most modern frontend development practices:
+### Desktop
 
-- **Angular 22 Core**: Leveraging the absolute latest framework features including Signals, Standalone components, block control flow (`@if`, `@for`, `@defer`), and functional injectors (`inject()`).
-- **Zoneless Change Detection**: Highly optimized rendering architecture using native Angular signals without the overhead of Zone.js.
-- **Server-Side Rendering (SSR)**: Perfect lighthouse SEO and fast initial page loads, deploying seamlessly on modern cloud hosting.
-- **Event Replay / Incremental Hydration**: Improved hydration performance for fast, interactive pages.
-- **Tailwind CSS 4**: Modern styling utilizing the brand new Tailwind CSS 4 engine.
-- **Multi-language Support (i18n)**: Fully localized in both English and Spanish with runtime language toggling.
-- **ESLint & Prettier**: Configured linting and code formatting out-of-the-box.
+|                            Home                             |                           Experience                            |
+| :---------------------------------------------------------: | :-------------------------------------------------------------: |
+|     ![Desktop home](docs/screenshots/desktop-home.webp)     | ![Desktop experience](docs/screenshots/desktop-experience.webp) |
+|                 **Projects & live preview**                 |                  **Contact & GitHub activity**                  |
+| ![Desktop projects](docs/screenshots/desktop-projects.webp) |    ![Desktop contact](docs/screenshots/desktop-contact.webp)    |
+
+### Mobile
+
+<p align="center">
+  <img src="docs/screenshots/mobile-home.webp" width="240" alt="Mobile home" />
+  <img src="docs/screenshots/mobile-projects.webp" width="240" alt="Mobile projects" />
+  <img src="docs/screenshots/mobile-contact.webp" width="240" alt="Mobile contact" />
+</p>
+
+### Live project stage
+
+Real sites rendered inside the portfolio: a selector rail, a browser frame, and a phone-sized viewport on mobile.
+
+<img src="docs/screenshots/projects-mockup.webp" alt="Interactive project stage on desktop and mobile" width="100%" />
 
 ---
 
-## 🛠️ Getting Started
+## ✨ What makes it special
+
+- **Soft-brutalist design system** — paper-white surfaces, black hairlines, a single solar-pink accent, oversized Anton typography, and editorial spacing. All of it driven by CSS custom properties, so the dark theme is a token swap.
+- **Live project stage** — four production sites embedded in a browsable, keyboard-friendly frame. Desktop gets a numbered rail; mobile gets horizontally scrollable chips.
+- **GitHub contribution calendar** — fetched with `httpResource`, rendered as an accessible `role="grid"`, with a hover/focus tooltip that loads that day's commits on demand (debounced and cached).
+- **Scroll telemetry rail** — a fixed, data-driven progress rail with section markers and a live percentage readout.
+- **Motion with intent** — Lenis smooth scrolling, IntersectionObserver reveals, accordion rows, and a bouncing "Pantomima Full" footer. Everything respects `prefers-reduced-motion`.
+- **Dual theme + full i18n** — light/dark and ES/EN persisted in `localStorage`, with `Intl`-formatted dates and durations.
+- **Accessible by default** — semantic landmarks, `aria-label`s on every icon-only control, visible focus rings, `Escape` to close the tooltip, reduced-motion support, and no layout shift on hover.
+
+---
+
+## 🧱 Tech stack
+
+| Layer      | Choice                                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------ |
+| Framework  | **Angular 22** — standalone components, signals, `@if` / `@for`, `OnPush`                                    |
+| Rendering  | **SSR + prerender + hydration**, zoneless change detection                                                   |
+| Data       | `httpResource`, GitHub Search API, [github-contributions-api](https://github-contributions-api.jogruber.de/) |
+| Styling    | **Tailwind CSS 4** + a hand-authored component layer and design tokens                                       |
+| Typography | Anton (display), Archivo (UI), Victor Mono (code/data)                                                       |
+| Motion     | Lenis + IntersectionObserver + CSS transitions                                                               |
+| i18n       | `@ngx-translate/core` with runtime ES/EN switching                                                           |
+| Tooling    | ESLint, Prettier, Angular CLI + Bun/npm                                                                      |
+| Hosting    | Vercel                                                                                                       |
+
+---
+
+## 🚀 Getting started
 
 ### Prerequisites
 
-You need [Bun](https://bun.sh/) or [Node.js (v24.15.0 LTS or higher)](https://nodejs.org/) installed on your machine.
+- **Node.js** 20.19+, 22.12+, or 24 LTS — or **Bun** 1.2+
+- A package manager of your choice (`bun` recommended)
 
-### Installation
+### Install
 
-1. **Clone the repository:**
+```bash
+git clone https://github.com/endermejia/angular20-portfolio-ssr-zoneless.git
+cd angular20-portfolio-ssr-zoneless
 
-   ```bash
-   git clone https://github.com/endermejia/angular20-portfolio-ssr-zoneless.git
-   cd angular20-portfolio-ssr-zoneless
-   ```
+bun install
+# or: npm install
+```
 
-2. **Install dependencies:**
-   ```bash
-   bun install
-   # or
-   npm install
-   ```
-
-### Development Server
-
-To start a local development server, run:
+### Development server
 
 ```bash
 bun start
-# or
-npm start
+# or: npm start
 ```
 
-This will start the server with Hot Module Replacement (HMR) disabled, which allows `@defer` blocks to work properly with lazy loading.
+Open <http://localhost:4200/>.
 
-If you prefer to use HMR (note that this will cause all `@defer` block dependencies to be loaded eagerly), you can run:
+`start` runs with HMR disabled so lazy `@defer` blocks behave like production. If you prefer HMR:
 
 ```bash
 bun run start:hmr
-# or
-npm run start:hmr
 ```
 
-Once the dev server is running, open your browser and navigate to `http://localhost:4200/`.
-
----
-
-## 📦 Building and Running Production SSR
-
-### Build the Project
-
-To build the browser bundle and server bundle for Server-Side Rendering:
+### Production build & local SSR
 
 ```bash
 bun run build
-# or
-npm run build
-```
-
-This compiles your project and stores the build artifacts in the `dist/angular22` directory.
-
-### Run Local SSR Server
-
-To run the built SSR application locally:
-
-```bash
 bun run serve:ssr:angular22
-# or
-npm run serve:ssr:angular22
+```
+
+Build artifacts land in `dist/angular22`.
+
+### Scripts
+
+| Script                | Description                     |
+| --------------------- | ------------------------------- |
+| `start`               | Dev server, no HMR              |
+| `start:hmr`           | Dev server with HMR             |
+| `build`               | Production SSR build            |
+| `watch`               | Development build in watch mode |
+| `serve:ssr:angular22` | Serve the production SSR bundle |
+| `lint` / `lint:fix`   | ESLint                          |
+| `format`              | Prettier                        |
+| `test`                | Unit tests                      |
+
+---
+
+## 🗂 Project structure
+
+```
+src/
+├── components/
+│   ├── home/              # Page shell: hero, experience, projects, certifications, contact
+│   ├── github-graph/      # Contribution calendar + commit tooltip
+│   ├── scroll-telemetry/  # Fixed progress rail and section readout
+│   └── footer-stage/      # Live clock, socials, "2©26" signature
+├── directives/
+│   └── scroll-reveal.directive.ts
+├── services/
+│   ├── global-data.ts     # Language/theme state, links, navigation
+│   ├── local-storage.ts
+│   ├── smooth-scroll.ts   # Lenis integration + section tracking
+│   └── index.ts
+├── styles.css             # Design tokens + component layer
+├── index.html
+└── server.ts
+public/
+├── i18n/{es,en}.json
+└── avatar.webp
+docs/screenshots/          # README media
 ```
 
 ---
 
-## 🚀 Deploying to Vercel
+## 🎨 Customize
 
-This project is fully configured for deployment on Vercel with Angular SSR.
-
-1. Install the Vercel CLI or connect your GitHub repository directly to Vercel.
-2. In the Vercel project configuration, select **Angular** as the framework preset.
-3. The build command will automatically run `npm run build` and output the files correctly.
-4. Ensure the output directory is configured as default for Angular SSR projects.
-
----
-
-## ⚙️ How to Customize
-
-You can customize this portfolio template to represent yourself in just a few minutes:
-
-1. **Personal Information & Data**: Open `src/components/home/home.ts` and modify the signals containing your professional history, projects, and certifications.
-2. **Translation Content**: Update translations in `public/i18n/en.json` (English) and `public/i18n/es.json` (Spanish) to customize the bio, roles, button texts, and tooltips.
-3. **Avatars & Assets**: Replace images in the assets folder or link directly to your public image hosting inside the data declarations.
-
----
-
-## 📜 Notes on Server-Side Rendering (SSR)
-
-When running the application with SSR, you may see the following message in the console:
-
-```
-Not in browser environment, skipping map initialization
-```
-
-This is expected behavior. The map initialization is intentionally skipped during server-side rendering because map libraries like Leaflet require browser-specific APIs that are not available in the server environment. The map will be properly initialized when the application runs in the browser.
+1. **Colors, type and spacing** — edit the tokens in `src/styles.css`:
+   ```css
+   :root {
+     --paper: #ffffff;
+     --ink: #000000;
+     --solar: #e90464;
+     --font-display: "Anton", ...;
+   }
+   [theme="dark"] { ... } /* one token swap flips the whole site */
+   ```
+2. **Content** — experience, certifications, projects and social links live as signals in `src/components/home/home.ts`. The GitHub username is the `user` input in `src/components/home/home.html`:
+   ```html
+   <app-github-graph user="endermejia" />
+   ```
+3. **Copy & translations** — `public/i18n/es.json` and `public/i18n/en.json`.
+4. **Avatar** — replace `public/avatar.webp`.
+5. **Project links** — each project's `siteUrl` (iframe preview) and `repoUrl` are declared alongside its tags and translation key.
 
 ---
 
-## ⭐ Show your support
+## ☁️ Deploy to Vercel
 
-If you like this retro arcade style template and want to support it, please give it a **Star**! it helps other developers find this project and inspires more templates.
+The repo is pre-configured for Angular SSR on Vercel:
+
+1. Import the GitHub repository into Vercel.
+2. Framework preset: **Angular**.
+3. Build command: `npm run build` (or `bun run build`) — output is handled by the Angular SSR setup.
+4. Deploy. SSR and prerendered routes are served automatically.
+
+---
+
+## 🔍 Implementation notes
+
+### Server-side rendering
+
+The app prerenders the static shell and hydrates in the browser. Requests that need `window`/`document` (Lenis, `IntersectionObserver`, GitHub data) are started only after render or guarded with `isPlatformBrowser`, so SSR output stays clean.
+
+### GitHub data
+
+- Contributions come from the public **github-contributions-api** and are requested once the component is visible in the browser.
+- Daily commits use the **GitHub Search API**, triggered only 350 ms after hovering a day, and cached per date so revisiting a day never refetches.
+- Non-GitHub API rate limits are handled gracefully with inline error/empty states.
+
+### Smooth scroll
+
+Lenis is loaded lazily and skipped entirely when `prefers-reduced-motion: reduce` is set. Nested scrollers (the contribution graph and project chip row) opt out with `data-lenis-prevent`.
+
+### Accessibility
+
+- Contribution cells are real buttons inside a `role="grid"`, operable with keyboard focus.
+- The tooltip closes on `Escape`, outside pointer-down, scroll, and blur.
+- Fixed-position UI (tooltip, rail) never contributes to document height: hover tooltips are intentionally excluded from layout so the page scroll cannot jump.
+
+---
+
+<div align="center">
+
+**Built with care by [Gabriel Mejía](https://www.gabrimejia.com/home)**
+
+[GitHub](https://github.com/endermejia) · [LinkedIn](https://www.linkedin.com/in/gabrimejia/) · [Instagram](https://www.instagram.com/gabri.mejia/)
+
+If you like the project, a ⭐ helps a lot.
+
+</div>

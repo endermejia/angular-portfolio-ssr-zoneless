@@ -1,204 +1,681 @@
-<main class="bento-viewport">
-  <div class="bento-grid">
+<!-- ── GLOBAL STICKY HEADER (Pantomima Full 3-zone grid) ──────────────── -->
+<header class="site-header" id="site-nav">
+  <!-- Left: Circular Radio Nav (Desktop) / Active Section Readout (Mobile) -->
+  <nav class="header-nav" aria-label="Navegación principal">
+    @for (sec of telemetrySections(); track sec.id) {
+      <a
+        class="nav-radio-link"
+        [class.is-active]="smoothScroll.activeSectionId() === sec.id"
+        [href]="'#' + sec.id"
+        (click)="$event.preventDefault(); scrollToSection(sec.id)"
+      >
+        <span class="nav-radio-dot" aria-hidden="true">{{ sec.number }}</span>
+        <span>{{ sec.label }}</span>
+      </a>
+    }
+  </nav>
 
-    <!-- ── INFO (span 2) ──────────────────────────────────────────── -->
-    <div class="bento-cell bento-span-2 p-5 md:p-8 flex flex-col justify-between" id="profile" appReveal>
-      <!-- Integrated Settings Controls (Flush at top-right corner, sharing card borders) -->
-      <div class="absolute top-0 right-0 z-10 flex border-b-4 border-l-4 border-[color:var(--pixel-border-color)] bg-[color:var(--pixel-card-bg)]">
-        <!-- Language Selector Button (40x40px) -->
+  <!-- Mobile Left: Active Section Marker -->
+  <div class="flex lg:hidden items-center px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--ink-muted)] truncate">
+    <span class="text-[color:var(--ink)] font-medium mr-1.5">{{ activeSectionObj().number }}</span>
+    <span class="truncate">/ {{ activeSectionObj().label }}</span>
+  </div>
+
+  <!-- Center: Solar Yellow Brand Stamp -->
+  <a
+    class="header-brand"
+    href="#profile"
+    (click)="$event.preventDefault(); scrollToTop()"
+    aria-label="Gabriel Mejía — Inicio"
+  >
+    <span>GABRIEL<br />MEJÍA</span>
+  </a>
+
+  <!-- Right: Bordered Action Cells (ES/EN, Theme, Socials, Mobile + Menu) -->
+  <div class="header-actions">
+    <a
+      class="header-cell-btn hidden 2xl:inline-flex"
+      [href]="linkedin()"
+      target="_blank"
+      rel="noopener noreferrer"
+      [attr.aria-label]="'aria.open_linkedin_profile' | translate"
+    >
+      LinkedIn
+    </a>
+    <a
+      class="header-cell-btn hidden 2xl:inline-flex"
+      [href]="github()"
+      target="_blank"
+      rel="noopener noreferrer"
+      [attr.aria-label]="'aria.open_github_profile' | translate"
+    >
+      GitHub
+    </a>
+    <button
+      type="button"
+      class="header-cell-btn"
+      [attr.aria-label]="'aria.switch_language' | translate"
+      (click)="global.switchLanguage()"
+    >
+      {{ global.selectedLanguage() === 'es' ? 'EN' : 'ES' }}
+    </button>
+    <button
+      type="button"
+      class="header-cell-btn"
+      [attr.aria-label]="
+        global.selectedTheme() === 'light'
+          ? ('aria.switch_theme_dark' | translate)
+          : ('aria.switch_theme_light' | translate)
+      "
+      (click)="global.switchTheme()"
+    >
+      @if (global.selectedTheme() === 'light') {
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      } @else {
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+        </svg>
+      }
+    </button>
+    <div class="flex lg:hidden items-center px-2.5 border-l border-[color:var(--line)]">
+      <button
+        type="button"
+        class="mobile-menu-trigger"
+        [class.is-open]="mobileMenuOpen()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        [attr.aria-label]="
+          mobileMenuOpen()
+            ? ('nav.menu_close' | translate)
+            : ('nav.menu_open' | translate)
+        "
+        (click)="toggleMobileMenu()"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Slide-Down Drawer -->
+<div class="mobile-drawer lg:hidden" [class.is-open]="mobileMenuOpen()">
+  <nav class="flex flex-col divide-y divide-[color:var(--line)]" aria-label="Menú móvil">
+    @for (sec of telemetrySections(); track sec.id) {
+      <a
+        class="flex items-center justify-between px-5 py-4 font-ui uppercase text-sm tracking-[0.08em] hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-colors"
+        [href]="'#' + sec.id"
+        (click)="$event.preventDefault(); scrollToSection(sec.id)"
+      >
+        <span class="flex items-center gap-3">
+          <span
+            class="nav-radio-dot"
+            [class.!bg-[color:var(--solar)]]="smoothScroll.activeSectionId() === sec.id"
+            [class.!text-[color:var(--solar-ink)]]="smoothScroll.activeSectionId() === sec.id"
+          >
+            {{ sec.number }}
+          </span>
+          <span>{{ sec.label }}</span>
+        </span>
+        <span class="font-mono text-xs opacity-60">→</span>
+      </a>
+    }
+    <div class="grid grid-cols-3 divide-x divide-[color:var(--line)] font-ui text-xs uppercase tracking-[0.08em]">
+      <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="linkedin()" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="github()" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="instagram()" target="_blank" rel="noopener noreferrer">Instagram</a>
+    </div>
+  </nav>
+</div>
+
+<!-- ── LIGHTCRAFT TELEMETRY RULER + KINETIC SECTION DOCK ──────────────── -->
+<app-scroll-telemetry
+  [sections]="telemetrySections()"
+  [ariaLabel]="'nav.ruler_aria' | translate"
+/>
+
+<!-- ── MAIN EDITORIAL CONTENT SHELL ───────────────────────────────────── -->
+<div class="page-shell">
+  <main id="portfolio-main">
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         01 / PROFILE (Hero Thesis + Editorial Bio)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="profile" class="section-block">
+      <!-- Pantomima Full Pill Action Bar -->
+      <div class="px-5 md:px-8 pt-4 pb-2 flex flex-wrap items-center gap-2.5 content-gutter hero-enter" style="--enter-delay: 40ms">
+        <a
+          class="sb-pill"
+          [href]="linkedin()"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="'aria.open_linkedin_profile' | translate"
+        >
+          <span>LinkedIn</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          class="sb-pill"
+          [href]="github()"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="'aria.open_github_profile' | translate"
+        >
+          <span>GitHub</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a
+          class="sb-pill"
+          [href]="instagram()"
+          target="_blank"
+          rel="noopener noreferrer"
+          [attr.aria-label]="'aria.open_instagram_profile' | translate"
+        >
+          <span>Instagram</span>
+          <span aria-hidden="true">↗</span>
+        </a>
         <button
           type="button"
-          [attr.aria-label]="global.selectedLanguage() === 'es' ? 'Switch to English' : 'Cambiar a Español'"
-          class="w-10 h-10 border-r-4 border-[color:var(--pixel-border-color)] font-mono text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-[color:var(--pixel-border-color)] hover:text-[color:var(--pixel-bg)] transition-none focus-visible:ring-2 focus-visible:ring-[color:var(--pixel-accent-yellow)] focus-visible:ring-inset"
-          (click)="global.switchLanguage()"
+          class="sb-pill sb-pill--solar"
+          (click)="scrollToSection('projects')"
         >
-          {{ global.selectedLanguage() === 'es' ? 'EN' : 'ES' }}
-        </button>
-
-        <!-- Theme Toggle Button (40x40px) -->
-        <button
-          type="button"
-          [attr.aria-label]="global.selectedTheme() === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
-          class="w-10 h-10 font-mono text-xs font-bold flex items-center justify-center cursor-pointer hover:bg-[color:var(--pixel-border-color)] hover:text-[color:var(--pixel-bg)] transition-none focus-visible:ring-2 focus-visible:ring-[color:var(--pixel-accent-yellow)] focus-visible:ring-inset"
-          (click)="global.switchTheme()"
-        >
-          @if (global.selectedTheme() === 'light') {
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"></line></svg>
-          } @else {
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-          }
+          <span>{{ 'home.hero.cta_projects' | translate }}</span>
+          <span aria-hidden="true">↓</span>
         </button>
       </div>
 
-      <div class="mb-4">
-        <h1 class="text-xl md:text-3xl font-black text-[color:var(--pixel-accent-yellow)] leading-none pr-24">
-          {{ 'home.title' | translate }}
+      <!-- Monumental Condensed Display Thesis (Generous Pantomima Full Breathing Room) -->
+      <div class="px-5 md:px-8 pt-14 md:pt-24 lg:pt-32 pb-8 md:pb-12 content-gutter">
+        <h1 class="hero-thesis text-[color:var(--ink)] hero-enter" style="--enter-delay: 110ms">
+          <span class="block">{{ 'home.title_line1' | translate }}</span>
+          <span class="block">{{ 'home.title_line2' | translate }}</span>
         </h1>
       </div>
 
-      <div class="flex flex-col md:flex-row items-center gap-6 md:gap-10 flex-1">
-        <div class="pixel-avatar w-24 h-24 md:w-[150px] md:h-[150px] flex items-center justify-center overflow-hidden shrink-0">
-          <img [src]="global.user().picture" alt="Gabriel Mejía profile picture" class="w-full h-full object-cover" />
-        </div>
-        <div class="flex-1 text-center md:text-left">
-          <p class="text-sm md:text-base opacity-70 font-medium whitespace-pre-line" [innerHTML]="'home.subtitle' | translate"></p>
-          <div class="mt-5 flex flex-wrap justify-center md:justify-start gap-3">
-            <a class="pixel-btn pixel-btn-primary pixel-btn-m" [href]="linkedin()" target="_blank" rel="noopener noreferrer" [attr.aria-label]="('aria.open_linkedin_profile' | translate)">
-              <svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75-1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
-              {{ 'common.linkedin' | translate }}
-            </a>
-            <a class="pixel-btn pixel-btn-secondary pixel-btn-m" [href]="github()" target="_blank" rel="noopener noreferrer" [attr.aria-label]="('aria.open_github_profile' | translate)">
-              <svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-              {{ 'common.github' | translate }}
-            </a>
-            <a class="pixel-btn pixel-btn-secondary pixel-btn-m" [href]="instagram()" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram profile">
-              <svg class="w-4 h-4 mr-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-              Instagram
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- ── JOURNEY ─────────────────────────────────────────────────── -->
-    <div class="bento-cell p-4 md:p-5 flex flex-col" id="experience" appReveal>
-      <h2 class="text-sm font-bold tracking-tight text-[color:var(--pixel-accent-blue)]">{{ 'home.experience.title' | translate }} (+{{ totalYearsExperience() }} {{ 'home.experience.years' | translate }})</h2>
-      <div class="mt-3 space-y-2 flex-1">
-        @for (exp of experiences(); track exp.company + exp.startDate) {
-        <article
-          class="p-3 border-2 border-[color:var(--pixel-border-color)]/15 bg-[color:var(--pixel-bg)] cursor-pointer select-none"
-          role="button" tabindex="0"
-          [attr.aria-expanded]="isExpanded(exp)"
-          (click)="toggleExp(exp, $event)"
-          (keydown)="onExpKeydown($event, exp)"
-        >
-          <div class="flex flex-col gap-1">
-            <div class="text-xs font-bold text-[color:var(--pixel-accent-yellow)]">{{ exp.role }}</div>
-            <div class="text-[11px] opacity-80 font-semibold">{{ exp.company }}</div>
-            <div class="text-[10px] font-mono opacity-60">
-              {{ exp.startDate | expDate }} - {{ exp.endDate ? (exp.endDate | expDate) : ('home.experience.present' | translate) }}
-              <span class="ml-1">({{ exp.startDate | expDuration:exp.endDate }})</span>
+      <!-- Architectural 1px Split: Portrait Specimen + Victor Mono Editorial Bio -->
+      <div class="border-t border-[color:var(--line)] grid grid-cols-1 lg:grid-cols-12 content-gutter hero-enter" style="--enter-delay: 190ms">
+        <!-- Portrait Specimen Card -->
+        <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[color:var(--line)] p-5 md:p-8 flex flex-col justify-between gap-6">
+          <div class="flex items-start gap-5">
+            <div class="w-24 h-24 md:w-28 md:h-28 border border-[color:var(--line-strong)] bg-[color:var(--chalk)] shrink-0 overflow-hidden">
+              <img
+                [src]="global.user().picture"
+                alt="Gabriel Mejía"
+                width="112"
+                height="112"
+                class="w-full h-full object-cover"
+              />
+            </div>
+            <div class="min-w-0 font-mono text-xs space-y-1.5">
+              <div class="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[color:var(--solar)] text-[color:var(--solar-ink)] border border-[color:var(--line-strong)] font-medium uppercase tracking-[0.06em]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[color:var(--signal)]" aria-hidden="true"></span>
+                <span>{{ 'home.hero.role_tag' | translate }}</span>
+              </div>
+              <p class="font-ui font-semibold text-sm uppercase tracking-[0.04em] text-[color:var(--ink)] pt-1">
+                Gabriel Mejía
+              </p>
+              <p class="text-[color:var(--ink-muted)]">{{ 'home.hero.location' | translate }}</p>
+              <p class="text-[color:var(--ink-muted)] tabular-nums">
+                +{{ totalYearsExperience() }} {{ 'home.experience.years' | translate }} · {{ 'home.hero.passion' | translate }}
+              </p>
             </div>
           </div>
-          @if (isExpanded(exp)) {
-          <div class="mt-2 border-t-2 border-[color:var(--pixel-border-color)]/10 pt-2">
-            @if (exp.location) {
-            <div class="text-[10px] font-semibold opacity-60 mb-1">{{ exp.location }}</div>
-            } @if (exp.descriptionKey) {
-            <p class="text-[11px] opacity-80 leading-relaxed">{{ exp.descriptionKey | translate }}</p>
-            } @if (exp.skills?.length) {
-            <div class="mt-2 flex flex-wrap gap-1">
-              @for (s of exp.skills; track s) {
-              <span class="skill-chip px-2 py-0.5 rounded-none text-[10px] opacity-80">{{ s }}</span>
+
+          <!-- Core Architecture Strip -->
+          <div class="pt-4 border-t border-[color:var(--line-subtle)]">
+            <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--ink-muted)] mb-2.5">
+              {{ 'home.hero.stack_label' | translate }}
+            </p>
+            <div class="flex flex-wrap gap-1.5">
+              @for (item of coreStack; track item) {
+                <span class="sb-chip">{{ item }}</span>
               }
             </div>
-            }
           </div>
-          }
-        </article>
-        }
-      </div>
-    </div>
+        </div>
 
-    <!-- ── CREDENTIALS ─────────────────────────────────────────────── -->
-    <div class="bento-cell p-4 md:p-5 flex flex-col" id="certifications" appReveal>
-      <h2 class="text-sm font-bold tracking-tight text-[color:var(--pixel-accent-blue)]">{{ 'home.certifications.title' | translate }}</h2>
-      <div class="mt-3 space-y-2 flex-1">
-        @for (c of certifications(); track c.title + c.issueDate) {
-        <article class="p-3 border-2 border-[color:var(--pixel-border-color)]/15 bg-[color:var(--pixel-bg)]">
-          <div class="flex items-center gap-2">
-            <div class="pixel-avatar w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden">
-              <img [src]="c.issuer === 'freeCodeCamp' ? fccLogo() : c.logo" [alt]="c.issuer + ' logo'" class="w-full h-full object-contain p-0.5" loading="lazy" />
+        <!-- Editorial Bio Copy (Pantomima Full Victor Mono 300 with Yellow Marker Highlights) -->
+        <div class="lg:col-span-8 p-5 md:p-8 lg:p-10 flex flex-col justify-between gap-8">
+          <p
+            class="font-editorial text-sm md:text-[15px] text-[color:var(--ink)] max-w-[62ch] whitespace-pre-line"
+            [innerHTML]="'home.subtitle' | translate"
+          ></p>
+
+          <!-- Compact Factual Telemetry Metrics Row (real numbers only) -->
+          <div class="grid grid-cols-3 border-t border-[color:var(--line)] pt-5 gap-4 max-w-[62ch]">
+            <div>
+              <div class="font-display text-3xl md:text-4xl leading-none tabular-nums">
+                +{{ totalYearsExperience() }}
+              </div>
+              <div class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.08em] text-[color:var(--ink-muted)] mt-1">
+                {{ 'home.experience.years' | translate }}
+              </div>
             </div>
-            <div class="flex-1 min-w-0">
-              <div class="text-[11px] font-bold text-[color:var(--pixel-accent-yellow)] truncate">{{ c.title }}</div>
-              <div class="text-[10px] font-semibold opacity-70">{{ c.issuer }} · {{ c.issueDate }}</div>
+            <div>
+              <div class="font-display text-3xl md:text-4xl leading-none tabular-nums">
+                0{{ projects().length }}
+              </div>
+              <div class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.08em] text-[color:var(--ink-muted)] mt-1">
+                {{ 'home.projects.title' | translate }}
+              </div>
+            </div>
+            <div>
+              <div class="font-display text-3xl md:text-4xl leading-none tabular-nums">
+                22
+              </div>
+              <div class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.08em] text-[color:var(--ink-muted)] mt-1">
+                Angular SSR
+              </div>
             </div>
           </div>
-          @if (c.skills?.length) {
-          <div class="mt-2 flex flex-wrap gap-1">
-            @for (s of c.skills; track s) {
-            <span class="skill-chip px-1.5 py-0.5 rounded-none text-[9px] opacity-70">{{ s | translate }}</span>
-            }
-          </div>
-          } @if (c.credentialUrl) {
-          <div class="mt-2 flex justify-end">
-            <a class="pixel-btn pixel-btn-flat pixel-btn-s" [href]="c.credentialUrl" target="_blank" rel="noopener noreferrer">
-              {{ 'home.certifications.show_credential' | translate }}
-              <svg class="w-3 h-3 ml-1 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-            </a>
-          </div>
-          }
-        </article>
-        }
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- ── PROJECTS (carousel + iframe) ──────────────────────────────── -->
-    <div class="bento-cell bento-span-2 flex flex-col bento-cell-positioned" id="projects" appReveal>
+    <!-- ════════════════════════════════════════════════════════════════════
+         02 / EXPERIENCE (Interactive 1px Hairline Accordion)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="experience" class="section-block">
+      <!-- Registration Crosshairs + Animated Rule + Section Heading -->
+      <div class="px-5 md:px-8 pt-12 md:pt-20 pb-8 md:pb-12 content-gutter">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+          <span class="draw-rule" appReveal="rule" aria-hidden="true"></span>
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+        </div>
 
-      @if (projects().length > 0) {
-      <div class="project-layout">
-        <!-- Left: Project Info -->
-        <div class="project-info">
-          <h2 class="text-sm font-bold tracking-tight text-[color:var(--pixel-accent-blue)]">{{ 'home.projects.title' | translate }}</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end" appReveal>
+          <h2 class="section-statement lg:col-span-7 text-[color:var(--ink)]">
+            {{ 'home.experience.heading' | translate }}
+          </h2>
+          <p class="font-editorial text-xs md:text-sm text-[color:var(--ink-muted)] lg:col-span-5">
+            {{ 'home.experience.intro' | translate: { years: totalYearsExperience() } }}
+          </p>
+        </div>
+      </div>
 
-          <!-- Interactive List of Projects -->
-          <div class="project-list flex flex-col gap-1.5 mt-2 flex-1 overflow-y-auto pr-1">
-            @for (p of projects(); track p.name; let i = $index) {
+      <!-- Hairline Experience Rows -->
+      <div class="border-t border-[color:var(--line)] content-gutter">
+        @for (exp of experiences(); track exp.id; let i = $index) {
+          <article
+            class="exp-row"
+            [class.is-expanded]="isExpanded(exp.id)"
+            appReveal
+            [revealDelay]="i * 55"
+          >
             <button
               type="button"
-              class="project-list-item px-3 py-2 text-left font-mono text-[11px] font-bold flex items-center justify-between gap-2"
-              [class.active]="i === currentProjectIndex()"
-              (click)="goToProject(i)"
-              [attr.aria-label]="'Select project ' + p.name"
+              class="exp-row-trigger"
+              [attr.aria-expanded]="isExpanded(exp.id) ? 'true' : 'false'"
+              [attr.aria-controls]="'exp-panel-' + exp.id"
+              [attr.aria-label]="exp.role + ' — ' + exp.company"
+              (click)="toggleExp(exp.id)"
             >
-              <span class="truncate">{{ p.name }}</span>
-              @if (i === currentProjectIndex()) {
-                <span class="text-[color:var(--pixel-accent-yellow)] font-black text-xs shrink-0">►</span>
-              }
+              <!-- Period & Duration -->
+              <div class="font-mono text-xs tabular-nums">
+                <div class="text-[color:var(--ink)] font-medium">
+                  {{ exp.startDate | expDate: global.selectedLanguage() }} —
+                  @if (exp.endDate) {
+                    {{ exp.endDate | expDate: global.selectedLanguage() }}
+                  } @else {
+                    <span class="bg-[color:var(--solar)] text-[color:var(--solar-ink)] px-1.5 py-0.5 border border-[color:var(--line-strong)]">
+                      {{ 'home.experience.present' | translate }}
+                    </span>
+                  }
+                </div>
+                <div class="text-[11px] text-[color:var(--ink-muted)] mt-1">
+                  {{ exp.startDate | expDuration: exp.endDate : global.selectedLanguage() }}
+                </div>
+              </div>
+
+              <!-- Role & Company -->
+              <div class="min-w-0">
+                <h3 class="font-ui font-semibold text-base md:text-lg text-[color:var(--ink)] leading-snug">
+                  {{ exp.role }}
+                </h3>
+                <p class="font-mono text-xs text-[color:var(--ink-muted)] uppercase tracking-[0.06em] mt-0.5">
+                  {{ exp.company }}
+                </p>
+              </div>
+
+              <!-- Location (Desktop column) -->
+              <div class="hidden md:block font-mono text-xs text-[color:var(--ink-muted)]">
+                {{ exp.location }}
+              </div>
+
+              <!-- Mechanical Circular + Indicator -->
+              <div class="justify-self-end">
+                <span class="exp-plus-circle" aria-hidden="true">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </span>
+              </div>
             </button>
+
+            @if (isExpanded(exp.id)) {
+              <div
+                [id]="'exp-panel-' + exp.id"
+                class="px-5 md:px-8 pb-6 md:pb-8 pt-2 border-t border-[color:var(--line-subtle)] bg-[color:var(--chalk)]"
+              >
+                <div class="md:pl-[194px] max-w-[82ch] space-y-4">
+                  @if (exp.location) {
+                    <p class="md:hidden font-mono text-[11px] uppercase tracking-[0.08em] text-[color:var(--ink-muted)]">
+                      {{ exp.location }}
+                    </p>
+                  }
+                  <p class="font-editorial text-xs md:text-sm text-[color:var(--ink)] whitespace-pre-line">
+                    {{ exp.descriptionKey | translate }}
+                  </p>
+                  @if (exp.skills.length) {
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      @for (skill of exp.skills; track skill) {
+                        <span class="sb-chip">{{ skill }}</span>
+                      }
+                    </div>
+                  }
+                </div>
+              </div>
             }
+          </article>
+        }
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         03 / PROJECTS (Live Interactive Stage + Hairline Project Matrix)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="projects" class="section-block">
+      <!-- Registration Crosshairs + Animated Rule + Heading -->
+      <div class="px-5 md:px-8 pt-12 md:pt-20 pb-8 md:pb-12 content-gutter">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+          <span class="draw-rule" appReveal="rule" aria-hidden="true"></span>
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end" appReveal>
+          <h2 class="section-statement lg:col-span-7 text-[color:var(--ink)]">
+            {{ 'home.projects.heading' | translate }}
+          </h2>
+          <p class="font-editorial text-xs md:text-sm text-[color:var(--ink-muted)] lg:col-span-5">
+            {{ 'home.projects.intro' | translate }}
+          </p>
+        </div>
+      </div>
+
+      <!-- PART A: Interactive Live Stage (no appReveal transform to keep iframe stacking clean) -->
+      <div id="project-stage" class="border-t border-[color:var(--line)] content-gutter">
+        <!-- Stage Top Control Chrome -->
+        <div class="border-b border-[color:var(--line)] px-5 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3 bg-[color:var(--chalk)]">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="px-2 py-0.5 border border-[color:var(--line-strong)] bg-[color:var(--solar)] text-[color:var(--solar-ink)] font-mono text-[10px] font-semibold uppercase tracking-[0.08em] shrink-0">
+              {{ formatIndex(currentProjectIndex()) }} / {{ formatIndex(projects().length - 1) }}
+            </span>
+            <span class="font-mono text-xs text-[color:var(--ink)] truncate">
+              {{ currentProject().siteName }}
+            </span>
           </div>
 
-          <!-- Active Project Info & Links -->
-          <div class="border-t-2 border-[color:var(--pixel-border-color)]/20 pt-2 flex flex-col gap-2">
-            <div class="flex flex-wrap gap-1">
-              <a class="pixel-btn pixel-btn-s" [href]="currentProject().repoUrl" target="_blank" rel="noopener noreferrer">
-                <svg class="w-2.5 h-2.5 mr-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-                GitHub
-              </a>
-              @if (currentProject().siteUrl && currentProject().siteName) {
-              <a class="pixel-btn pixel-btn-primary pixel-btn-s" [href]="currentProject().siteUrl" target="_blank" rel="noopener noreferrer">
-                <svg class="w-2.5 h-2.5 mr-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-                {{ currentProject().siteName }}
-              </a>
-              }
-            </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              class="nav-radio-dot hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]"
+              [attr.aria-label]="'home.projects.prev' | translate"
+              (click)="prevProject()"
+            >
+              ←
+            </button>
+            <button
+              type="button"
+              class="nav-radio-dot hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]"
+              [attr.aria-label]="'home.projects.next' | translate"
+              (click)="nextProject()"
+            >
+              →
+            </button>
+            <a
+              class="sb-pill sb-pill--sm"
+              [href]="currentProject().repoUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub ↗
+            </a>
+            <a
+              class="sb-pill sb-pill--sm sb-pill--solar"
+              [href]="currentProject().siteUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {{ 'home.projects.open_site' | translate }} ↗
+            </a>
+          </div>
+        </div>
 
-            @if (currentProject().tags?.length) {
-            <div class="flex flex-wrap gap-0.5">
-              @for (t of currentProject().tags; track t.name) {
-              <span class="skill-chip px-1 py-0 rounded-none text-[8px] font-semibold flex items-center gap-0.5">
-                @if (t.icon) { <img [src]="t.icon" [alt]="t.name" class="w-2 h-2 object-contain" loading="lazy" /> } {{ t.name }}
-              </span>
-              }
-            </div>
+        <!-- Mobile project chips (horizontal scroll) -->
+        <div class="lg:hidden border-b border-[color:var(--line)] bg-[color:var(--paper)] overflow-x-auto" data-lenis-prevent>
+          <div class="flex gap-2 px-5 py-3 w-max">
+            @for (p of projects(); track p.id; let i = $index) {
+              <button
+                type="button"
+                class="sb-pill sb-pill--sm"
+                [class.sb-pill--solar]="i === currentProjectIndex()"
+                [attr.aria-pressed]="i === currentProjectIndex()"
+                (click)="selectProject(i)"
+              >
+                {{ p.name.split(' | ')[0] }}
+              </button>
             }
           </div>
         </div>
 
-        <!-- Right: Iframe preview -->
-        <div class="project-preview">
-          @if (currentProject().siteUrl) {
-          <div class="project-iframe-wrap">
-            <iframe [src]="currentProject().siteUrl | safeUrl" loading="lazy" tabindex="-1" [title]="currentProject().name + ' preview'"></iframe>
+        <!-- Stage Body: Selector Rail (desktop) + Live Browser Frame -->
+        <div class="grid grid-cols-1 lg:grid-cols-12">
+          <!-- Live Iframe Preview Frame (first on mobile) -->
+          <div class="lg:col-span-8 lg:order-2 bg-[color:var(--chalk)] p-2 md:p-5 flex flex-col">
+            <div
+              class="stage-iframe-shell border border-[color:var(--line-strong)] flex-1"
+              data-lenis-prevent
+            >
+              <iframe
+                [src]="currentProject().siteUrl | safeUrl"
+                loading="lazy"
+                [title]="currentProject().name + ' preview'"
+              ></iframe>
+            </div>
           </div>
+
+          <!-- Selector Index + details -->
+          <div class="lg:col-span-4 lg:order-1 border-t lg:border-t-0 lg:border-r border-[color:var(--line)] flex flex-col justify-between bg-[color:var(--paper)]">
+            <div class="hidden lg:block divide-y divide-[color:var(--line-subtle)]">
+              @for (p of projects(); track p.id; let i = $index) {
+                <button
+                  type="button"
+                  class="w-full text-left px-5 py-3.5 flex items-center justify-between gap-3 transition-colors"
+                  [class.bg-[color:var(--solar)]]="i === currentProjectIndex()"
+                  [class.text-[color:var(--solar-ink)]]="i === currentProjectIndex()"
+                  [class.hover:bg-[color:var(--chalk)]]="i !== currentProjectIndex()"
+                  (click)="selectProject(i)"
+                >
+                  <span class="flex items-center gap-3 min-w-0">
+                    <span class="font-mono text-[11px] tabular-nums opacity-70 shrink-0">
+                      {{ formatIndex(i) }}
+                    </span>
+                    <span class="font-ui font-medium text-sm truncate">
+                      {{ p.name }}
+                    </span>
+                  </span>
+                  <span class="font-mono text-xs shrink-0" aria-hidden="true">
+                    {{ i === currentProjectIndex() ? '●' : '○' }}
+                  </span>
+                </button>
+              }
+            </div>
+
+            <div class="p-5 lg:border-t border-[color:var(--line)] bg-[color:var(--chalk)] space-y-3">
+              <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--ink-muted)]">
+                {{ 'home.projects.stage_label' | translate }}
+              </p>
+              <p class="font-editorial text-xs text-[color:var(--ink)]">
+                {{ currentProject().descriptionKey | translate }}
+              </p>
+              <div class="flex flex-wrap gap-1.5">
+                @for (t of currentProject().tags; track t.name) {
+                  <span class="sb-chip">
+                    @if (t.icon) {
+                      <img [src]="t.icon" [alt]="t.name" class="w-3 h-3 object-contain" loading="lazy" />
+                    }
+                    <span>{{ t.name }}</span>
+                  </span>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ════════════════════════════════════════════════════════════════════
+         04 / CERTIFICATIONS (Architectural 2-Col Hairline Matrix)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="certifications" class="section-block">
+      <div class="px-5 md:px-8 pt-12 md:pt-20 pb-8 md:pb-12 content-gutter">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+          <span class="draw-rule" appReveal="rule" aria-hidden="true"></span>
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+        </div>
+
+        <h2 class="section-statement text-[color:var(--ink)]" appReveal>
+          {{ 'home.certifications.heading' | translate }}
+        </h2>
+      </div>
+
+      <div class="content-gutter pb-12 md:pb-16 px-5 md:px-8">
+        <div class="hairline-matrix grid-cols-1 md:grid-cols-2">
+          @for (c of certifications(); track c.title; let i = $index) {
+            <article
+              class="hairline-cell hairline-cell--interactive p-6 md:p-8 flex flex-col justify-between gap-6"
+              appReveal
+              [revealDelay]="i * 90"
+            >
+              <div class="space-y-4">
+                <div class="flex items-center justify-between gap-4">
+                  <div class="w-11 h-11 border border-[color:var(--line-strong)] bg-[color:var(--chalk)] flex items-center justify-center p-2 shrink-0">
+                    <img
+                      [src]="fccLogo()"
+                      [alt]="c.issuer + ' logo'"
+                      class="w-full h-full object-contain"
+                      loading="lazy"
+                    />
+                  </div>
+                  <span class="font-mono text-xs uppercase tracking-[0.08em] text-[color:var(--ink-muted)] tabular-nums">
+                    {{ c.issuer }} · {{ c.issueDate }}
+                  </span>
+                </div>
+
+                <h3 class="font-ui font-semibold text-xl md:text-2xl text-[color:var(--ink)] leading-snug">
+                  {{ c.title }}
+                </h3>
+
+                <div class="flex flex-wrap gap-1.5">
+                  @for (skill of c.skills; track skill) {
+                    <span class="sb-chip">{{ skill }}</span>
+                  }
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-[color:var(--line-subtle)] flex justify-start">
+                <a
+                  class="sb-pill"
+                  [href]="c.credentialUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{{ 'home.certifications.show_credential' | translate }}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
           }
         </div>
       </div>
-      }
-    </div>
+    </section>
 
-  </div>
-</main>
+    <!-- ════════════════════════════════════════════════════════════════════
+         05 / CONTACT (Monumental Soft-Brutalism Closing Statement)
+         ════════════════════════════════════════════════════════════════════ -->
+    <section id="contact" class="section-block border-b-0">
+      <div class="px-5 md:px-8 pt-16 md:pt-24 pb-16 md:pb-24 content-gutter">
+        <div class="flex items-center gap-3 mb-10">
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+          <span class="draw-rule" appReveal="rule" aria-hidden="true"></span>
+          <span class="reg-tick" appReveal="tick" aria-hidden="true">+</span>
+        </div>
+
+        <div class="space-y-8" appReveal>
+          <h2 class="contact-thesis text-[color:var(--ink)]">
+            <span class="block">{{ 'home.contact.heading_line1' | translate }}</span>
+            <span class="block">{{ 'home.contact.heading_line2' | translate }}</span>
+          </h2>
+
+          <p class="font-editorial text-sm md:text-base text-[color:var(--ink-muted)] max-w-[56ch]">
+            {{ 'home.contact.text' | translate }}
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <a
+              class="sb-pill sb-pill--solar"
+              [href]="linkedin()"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="'aria.open_linkedin_profile' | translate"
+            >
+              <span>LinkedIn</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              class="sb-pill"
+              [href]="github()"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="'aria.open_github_profile' | translate"
+            >
+              <span>GitHub</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <a
+              class="sb-pill"
+              [href]="instagram()"
+              target="_blank"
+              rel="noopener noreferrer"
+              [attr.aria-label]="'aria.open_instagram_profile' | translate"
+            >
+              <span>Instagram</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- GitHub contribution graph -->
+      <div class="border-t border-[color:var(--line)] px-5 md:px-8 py-8 md:py-10 content-gutter">
+        <app-github-graph user="endermejia" />
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── PANTOMIMA FULL BOUNCING [G] [M] FOOTER + LIVE CLOCK + 2©26 ─────── -->
+  <app-footer-stage
+    [language]="global.selectedLanguage()"
+    [linkedinUrl]="linkedin()"
+    [githubUrl]="github()"
+    [instagramUrl]="instagram()"
+    (scrollTop)="scrollToTop()"
+  />
+</div>
