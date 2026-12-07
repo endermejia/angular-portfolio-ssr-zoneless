@@ -458,14 +458,16 @@ export class HomeComponent {
 
   protected scrollToSection(sectionId: string): void {
     this.mobileMenuOpen.set(false);
-    const headerH = isPlatformBrowser(this.platformId)
-      ? parseFloat(
-          getComputedStyle(document.documentElement).getPropertyValue(
-            '--header-h',
-          ),
-        ) || 60
-      : 60;
-    this.smoothScroll.scrollToTarget(`#${sectionId}`, { offset: -headerH });
+    let headerTopH = 0;
+    if (isPlatformBrowser(this.platformId)) {
+      const parsed = parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue(
+          '--header-top-h',
+        ),
+      );
+      headerTopH = Number.isFinite(parsed) ? parsed : 60;
+    }
+    this.smoothScroll.scrollToTarget(`#${sectionId}`, { offset: -headerTopH });
   }
 
   protected scrollToTop(): void {
@@ -479,6 +481,10 @@ export class HomeComponent {
 
   protected toggleMobileMenu(): void {
     this.mobileMenuOpen.update((v) => !v);
+  }
+
+  protected closeMobileMenu(): void {
+    this.mobileMenuOpen.set(false);
   }
 
   protected formatIndex(index: number): string {

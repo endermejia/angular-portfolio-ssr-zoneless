@@ -263,7 +263,7 @@ export class ScrollTelemetryComponent {
   }
 
   protected jumpToSection(id: string): void {
-    const headerH = this.getCssPx('--header-h', 60);
+    const headerH = this.getCssPx('--header-top-h', 0);
     this.smoothScroll.scrollToTarget(`#${id}`, { offset: -headerH });
   }
 
@@ -478,7 +478,7 @@ export class ScrollTelemetryComponent {
       track.style.height = `${docHeight}px`;
     }
 
-    this.headerH = this.getCssPx('--header-h', 60);
+    this.headerH = this.getCssPx('--header-top-h', 0);
     this.subbarH = this.getCssPx('--subbar-h', 0);
     this.railW = this.getCssPx('--rail-w', 60);
     this.railHeight =

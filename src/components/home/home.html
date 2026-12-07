@@ -15,8 +15,11 @@
     }
   </nav>
 
-  <!-- Mobile left spacer keeps the brand centered without the section readout -->
-  <div class="lg:hidden" aria-hidden="true"></div>
+  <!-- Mobile Left: Active Section Marker -->
+  <div class="flex lg:hidden items-center px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--ink-muted)] truncate">
+    <span class="text-[color:var(--ink)] font-medium mr-1.5">{{ activeSectionObj().number }}</span>
+    <span class="truncate">/ {{ activeSectionObj().label }}</span>
+  </div>
 
   <!-- Center: Solar Yellow Brand Stamp -->
   <a
@@ -77,10 +80,37 @@
         </svg>
       }
     </button>
+    <div class="flex lg:hidden items-center px-2.5 border-l border-[color:var(--line)]">
+      <button
+        type="button"
+        class="mobile-menu-trigger"
+        [class.is-open]="mobileMenuOpen()"
+        [attr.aria-expanded]="mobileMenuOpen()"
+        aria-controls="mobile-menu"
+        [attr.aria-label]="
+          mobileMenuOpen()
+            ? ('nav.menu_close' | translate)
+            : ('nav.menu_open' | translate)
+        "
+        (click)="toggleMobileMenu()"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      </button>
+    </div>
   </div>
 </header>
 
-<!-- Mobile bottom sheet: preferences, links and sections -->
+<!-- Mobile bottom sheet backdrop -->
+<div
+  class="mobile-drawer-backdrop lg:hidden"
+  [class.is-open]="mobileMenuOpen()"
+  aria-hidden="true"
+  (click)="closeMobileMenu()"
+></div>
+
+<!-- Mobile bottom sheet: preferences & links on top, sections on bottom -->
 <div
   id="mobile-menu"
   class="mobile-drawer lg:hidden"
@@ -176,31 +206,6 @@
       </a>
     }
   </nav>
-</div>
-
-<!-- Mobile bottom navigation bar -->
-<div class="mobile-bottom-bar lg:hidden">
-  <div class="flex items-center gap-1.5 min-w-0 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--ink-muted)]">
-    <span class="text-[color:var(--ink)] font-medium">{{ activeSectionObj().number }}</span>
-    <span class="truncate">/ {{ activeSectionObj().label }}</span>
-  </div>
-  <button
-    type="button"
-    class="mobile-menu-trigger"
-    [class.is-open]="mobileMenuOpen()"
-    [attr.aria-expanded]="mobileMenuOpen()"
-    aria-controls="mobile-menu"
-    [attr.aria-label]="
-      mobileMenuOpen()
-        ? ('nav.menu_close' | translate)
-        : ('nav.menu_open' | translate)
-    "
-    (click)="toggleMobileMenu()"
-  >
-    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  </button>
 </div>
 
 <!-- ── LIGHTCRAFT TELEMETRY RULER + KINETIC SECTION DOCK ──────────────── -->
