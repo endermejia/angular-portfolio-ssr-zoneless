@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   PLATFORM_ID,
   Pipe,
   PipeTransform,
@@ -9,6 +10,7 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -139,6 +141,11 @@ export class HomeComponent {
 
   protected readonly global = inject(GlobalData);
   protected readonly smoothScroll = inject(SmoothScrollService);
+
+  private readonly stageSection = viewChild<ElementRef<HTMLElement>>(
+    'stageSection',
+  );
+  protected readonly stageVisible = signal(false);
 
   protected readonly github = signal('https://github.com/endermejia');
   protected readonly linkedin = signal(
@@ -379,6 +386,29 @@ export class HomeComponent {
     afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) return;
       void this.smoothScroll.init();
+
+      // Load the live project iframe only when the stage gets close to the
+      // viewport: third-party previews are heavy and must stay off the
+      // critical path of the first paint.
+      const stage = this.stageSection()?.nativeElement;
+      if (stage && typeof IntersectionObserver !== 'undefined') {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                this.stageVisible.set(true);
+                observer.disconnect();
+                break;
+              }
+            }
+          },
+          { rootMargin: '600px 0px' },
+        );
+        observer.observe(stage);
+        this.destroyRef.onDestroy(() => observer.disconnect());
+      } else {
+        this.stageVisible.set(true);
+      }
 
       this.destroyRef.onDestroy(() => {
         this.smoothScroll.destroy();

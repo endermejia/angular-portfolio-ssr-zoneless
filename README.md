@@ -69,7 +69,7 @@ Real sites rendered inside the portfolio: a selector rail, a browser frame, and 
 | Rendering  | **SSR + prerender + hydration**, zoneless change detection                                                   |
 | Data       | `httpResource`, GitHub Search API, [github-contributions-api](https://github-contributions-api.jogruber.de/) |
 | Styling    | **Tailwind CSS 4** + a hand-authored component layer and design tokens                                       |
-| Typography | Anton (display), Archivo (UI), Victor Mono (code/data)                                                       |
+| Typography | Self-hosted **Anton** (inlined for the first paint), **Archivo** and **Victor Mono** (preloaded)             |
 | Motion     | Lenis + IntersectionObserver + CSS transitions                                                               |
 | i18n       | `@ngx-translate/core` with runtime ES/EN switching                                                           |
 | Tooling    | ESLint, Prettier, Angular CLI + Bun/npm                                                                      |
@@ -198,6 +198,12 @@ The repo is pre-configured for Angular SSR on Vercel:
 ### Server-side rendering
 
 The app prerenders the static shell and hydrates in the browser. Requests that need `window`/`document` (Lenis, `IntersectionObserver`, GitHub data) are started only after render or guarded with `isPlatformBrowser`, so SSR output stays clean.
+
+### First paint & fonts
+
+- All fonts are **self-hosted** (no Google Fonts request chain). Anton's latin subset is inlined in `src/anton-inline.css` so the hero never swaps fonts after the first paint; Archivo and Victor Mono are preloaded from `public/fonts/`.
+- The main stylesheet is a single render-blocking `<link>` (`inlineCritical: false` in `angular.json`). For this size of CSS it is cheaper than an async full stylesheet plus incomplete critical CSS, and it removes the flash of partially styled content.
+- The persisted theme and language are applied by a tiny inline script before the first paint, so a dark-mode visitor never sees a white flash.
 
 ### GitHub data
 

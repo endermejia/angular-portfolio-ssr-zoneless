@@ -23,6 +23,15 @@ export class SmoothScrollService {
   private initialized = false;
   private reducedMotion = false;
   private nativeScrollHandler: (() => void) | null = null;
+  private nativeResizeHandler: (() => void) | null = null;
+  private layoutObserver: ResizeObserver | null = null;
+
+  // Cached layout values: reading scrollHeight/innerHeight on every animation
+  // frame forces synchronous layout and was showing up as forced reflow.
+  private viewportHeight = 0;
+  private viewportWidth = 0;
+  private docLimit = 1;
+  private lastState: ScrollFrameState | null = null;
 
   readonly activeSectionId = signal<string>('profile');
 
@@ -33,6 +42,9 @@ export class SmoothScrollService {
     this.reducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)',
     ).matches;
+
+    this.measureLayout();
+    this.observeLayout();
 
     if (!this.reducedMotion) {
       try {
@@ -46,6 +58,9 @@ export class SmoothScrollService {
           wheelMultiplier: 0.95,
           touchMultiplier: 1.5,
         });
+        // Lenis keeps its own limit up to date on resize; start the
+        // listeners once the instance is ready.
+        this.lenis.on('scroll', () => this.emitFrame());
       } catch {
         this.lenis = null;
       }
@@ -54,19 +69,25 @@ export class SmoothScrollService {
     if (this.lenis) {
       const tick = (time: number): void => {
         this.lenis?.raf(time);
-        this.emitFrame();
         this.rafId = window.requestAnimationFrame(tick);
       };
       this.rafId = window.requestAnimationFrame(tick);
     } else {
-      const handleNative = (): void => {
+      const handleScroll = (): void => {
         this.emitFrame();
       };
-      this.nativeScrollHandler = handleNative;
-      window.addEventListener('scroll', handleNative, { passive: true });
-      window.addEventListener('resize', handleNative, { passive: true });
-      this.emitFrame();
+      this.nativeScrollHandler = handleScroll;
+      window.addEventListener('scroll', handleScroll, { passive: true });
     }
+
+    const handleViewport = (): void => {
+      this.measureLayout();
+      this.emitFrame(true);
+    };
+    this.nativeResizeHandler = handleViewport;
+    window.addEventListener('resize', handleViewport, { passive: true });
+
+    this.emitFrame(true);
   }
 
   onFrame(listener: FrameListener): () => void {
@@ -89,14 +110,12 @@ export class SmoothScrollService {
         viewportWidth: 1280,
       };
     }
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-    const docLimit = Math.max(
-      1,
-      document.documentElement.scrollHeight - viewportHeight,
-    );
+
+    const viewportHeight = this.viewportHeight || window.innerHeight;
+    const viewportWidth = this.viewportWidth || window.innerWidth;
+    const limit =
+      this.lenis && this.lenis.limit > 0 ? this.lenis.limit : this.docLimit;
     const scrollY = this.lenis ? this.lenis.scroll : window.scrollY;
-    const limit = this.lenis && this.lenis.limit > 0 ? this.lenis.limit : docLimit;
     const progress = Math.min(1, Math.max(0, scrollY / Math.max(1, limit)));
     return { scrollY, limit, progress, viewportHeight, viewportWidth };
   }
@@ -130,8 +149,7 @@ export class SmoothScrollService {
     const element =
       typeof target === 'string' ? document.querySelector(target) : target;
     if (element instanceof HTMLElement) {
-      const top =
-        element.getBoundingClientRect().top + window.scrollY + offset;
+      const top = element.getBoundingClientRect().top + window.scrollY + offset;
       window.scrollTo({
         top: Math.max(0, top),
         behavior: immediate ? 'auto' : 'smooth',
@@ -140,10 +158,9 @@ export class SmoothScrollService {
   }
 
   resize(): void {
+    this.measureLayout();
     this.lenis?.resize();
-    if (isPlatformBrowser(this.platformId)) {
-      this.emitFrame();
-    }
+    this.emitFrame(true);
   }
 
   destroy(): void {
@@ -153,17 +170,54 @@ export class SmoothScrollService {
     }
     if (this.nativeScrollHandler && isPlatformBrowser(this.platformId)) {
       window.removeEventListener('scroll', this.nativeScrollHandler);
-      window.removeEventListener('resize', this.nativeScrollHandler);
       this.nativeScrollHandler = null;
     }
+    if (this.nativeResizeHandler && isPlatformBrowser(this.platformId)) {
+      window.removeEventListener('resize', this.nativeResizeHandler);
+      this.nativeResizeHandler = null;
+    }
+    this.layoutObserver?.disconnect();
+    this.layoutObserver = null;
     this.lenis?.destroy();
     this.lenis = null;
+    this.lastState = null;
     this.initialized = false;
   }
 
-  private emitFrame(): void {
+  private measureLayout(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    this.viewportHeight = window.innerHeight;
+    this.viewportWidth = window.innerWidth;
+    this.docLimit = Math.max(
+      1,
+      document.documentElement.scrollHeight - this.viewportHeight,
+    );
+  }
+
+  private observeLayout(): void {
+    if (typeof ResizeObserver === 'undefined') return;
+    this.layoutObserver = new ResizeObserver(() => {
+      this.measureLayout();
+      this.emitFrame();
+    });
+    this.layoutObserver.observe(document.documentElement);
+  }
+
+  private emitFrame(force = false): void {
     if (this.listeners.size === 0) return;
     const state = this.snapshot();
+    const last = this.lastState;
+    if (
+      !force &&
+      last &&
+      last.scrollY === state.scrollY &&
+      last.limit === state.limit &&
+      last.viewportHeight === state.viewportHeight &&
+      last.viewportWidth === state.viewportWidth
+    ) {
+      return;
+    }
+    this.lastState = state;
     for (const listener of this.listeners) {
       listener(state);
     }

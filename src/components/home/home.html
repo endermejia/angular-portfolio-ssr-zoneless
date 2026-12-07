@@ -106,7 +106,7 @@
   <nav class="flex flex-col divide-y divide-[color:var(--line)]" aria-label="Menú móvil">
     @for (sec of telemetrySections(); track sec.id) {
       <a
-        class="flex items-center justify-between px-5 py-4 font-ui uppercase text-sm tracking-[0.08em] hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-colors"
+        class="flex items-center justify-between px-5 py-4 font-ui uppercase text-sm tracking-[0.08em] hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-[background-color,color]"
         [href]="'#' + sec.id"
         (click)="$event.preventDefault(); scrollToSection(sec.id)"
       >
@@ -189,14 +189,14 @@
 
       <!-- Monumental Condensed Display Thesis (Generous Pantomima Full Breathing Room) -->
       <div class="px-5 md:px-8 pt-14 md:pt-24 lg:pt-32 pb-8 md:pb-12 content-gutter">
-        <h1 class="hero-thesis text-[color:var(--ink)] hero-enter" style="--enter-delay: 110ms">
+        <h1 class="hero-thesis text-[color:var(--ink)]">
           <span class="block">{{ 'home.title_line1' | translate }}</span>
           <span class="block">{{ 'home.title_line2' | translate }}</span>
         </h1>
       </div>
 
       <!-- Architectural 1px Split: Portrait Specimen + Victor Mono Editorial Bio -->
-      <div class="border-t border-[color:var(--line)] grid grid-cols-1 lg:grid-cols-12 content-gutter hero-enter" style="--enter-delay: 190ms">
+      <div class="border-t border-[color:var(--line)] grid grid-cols-1 lg:grid-cols-12 content-gutter">
         <!-- Portrait Specimen Card -->
         <div class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[color:var(--line)] p-5 md:p-8 flex flex-col justify-between gap-6">
           <div class="flex items-start gap-5">
@@ -408,7 +408,7 @@
       </div>
 
       <!-- PART A: Interactive Live Stage (no appReveal transform to keep iframe stacking clean) -->
-      <div id="project-stage" class="border-t border-[color:var(--line)] content-gutter">
+      <div #stageSection id="project-stage" class="border-t border-[color:var(--line)] content-gutter">
         <!-- Stage Top Control Chrome -->
         <div class="border-b border-[color:var(--line)] px-5 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3 bg-[color:var(--chalk)]">
           <div class="flex items-center gap-3 min-w-0">
@@ -481,11 +481,17 @@
               class="stage-iframe-shell border border-[color:var(--line-strong)] flex-1"
               data-lenis-prevent
             >
-              <iframe
-                [src]="currentProject().siteUrl | safeUrl"
-                loading="lazy"
-                [title]="currentProject().name + ' preview'"
-              ></iframe>
+              @if (stageVisible()) {
+                <iframe
+                  [src]="currentProject().siteUrl | safeUrl"
+                  loading="lazy"
+                  [title]="currentProject().name + ' preview'"
+                ></iframe>
+              } @else {
+                <div class="stage-preview-placeholder" aria-hidden="true">
+                  <span>// live preview</span>
+                </div>
+              }
             </div>
           </div>
 
@@ -664,7 +670,13 @@
 
       <!-- GitHub contribution graph -->
       <div class="border-t border-[color:var(--line)] px-5 md:px-8 py-8 md:py-10 content-gutter">
-        <app-github-graph user="endermejia" />
+        @defer (on viewport) {
+          <app-github-graph user="endermejia" />
+        } @placeholder {
+          <div class="min-h-[188px]" aria-hidden="true"></div>
+        } @loading (minimum 150ms) {
+          <div class="min-h-[188px]" aria-hidden="true"></div>
+        }
       </div>
     </section>
 

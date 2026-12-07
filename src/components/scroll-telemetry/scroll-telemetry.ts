@@ -166,8 +166,17 @@ export class ScrollTelemetryComponent {
   private lastDigits: [number, number, number] = [-1, -1, -1];
   private sectionMeasures: SectionMeasure[] = [];
   private resizeObserver: ResizeObserver | null = null;
+  private railObserver: ResizeObserver | null = null;
   private reducedMotion = false;
   private ready = false;
+
+  // Cached layout metrics: reading CSS variables and client sizes inside the
+  // animation frame was causing style recalculation / forced reflow.
+  private headerH = 60;
+  private subbarH = 0;
+  private railW = 60;
+  private railHeight = 0;
+  private lastFrameKey = '';
 
   constructor() {
     effect(() => {
@@ -190,6 +199,16 @@ export class ScrollTelemetryComponent {
       ).matches;
 
       this.measureGeometry();
+
+      this.railHeight = this.railEl()?.nativeElement.clientHeight ?? 0;
+      if (typeof ResizeObserver !== 'undefined') {
+        this.railObserver = new ResizeObserver(() => {
+          this.railHeight =
+            this.railEl()?.nativeElement.clientHeight ?? this.railHeight;
+        });
+        const rail = this.railEl()?.nativeElement;
+        if (rail) this.railObserver.observe(rail);
+      }
 
       if (document.fonts?.ready) {
         void document.fonts.ready.then(() => {
@@ -217,6 +236,7 @@ export class ScrollTelemetryComponent {
       this.destroyRef.onDestroy(() => {
         unsub();
         this.resizeObserver?.disconnect();
+        this.railObserver?.disconnect();
         window.removeEventListener('resize', onWindowResize);
       });
     });
@@ -313,13 +333,17 @@ export class ScrollTelemetryComponent {
   private measureGeometry(): void {
     if (!isPlatformBrowser(this.platformId)) return;
 
-    const track = this.ticksTrack()?.nativeElement;
-    if (track) {
-      const docHeight = document.documentElement.scrollHeight;
-      track.style.height = `${docHeight}px`;
-    }
-
+    // Read everything first, then write styles (batch) to avoid N forced
+    // reflows inside the character measuring loop.
+    const docHeight = document.documentElement.scrollHeight;
     const secs = this.sectionChars();
+    const sectionTops = secs.map((sec) => {
+      const domSection = document.getElementById(sec.id);
+      return domSection
+        ? domSection.getBoundingClientRect().top + window.scrollY
+        : null;
+    });
+
     const chars = this.charEls().map((r) => r.nativeElement);
     const grouped = new Map<number, HTMLElement[]>();
     for (const el of chars) {
@@ -329,27 +353,27 @@ export class ScrollTelemetryComponent {
       grouped.set(sIdx, list);
     }
 
+    const previousTransforms = chars.map((el) => el.style.transform);
+    for (const el of chars) el.style.transform = 'none';
+    const widths = new Map<HTMLElement, number>();
+    for (const el of chars) {
+      widths.set(el, el.getBoundingClientRect().width || el.offsetWidth || 10);
+    }
+    chars.forEach((el, index) => {
+      el.style.transform = previousTransforms[index];
+    });
+
     const dockScale = 0.44;
     const charSpacing = 0.8;
     const measures: SectionMeasure[] = [];
 
     for (let i = 0; i < secs.length; i++) {
       const sec = secs[i];
-      const domSection = document.getElementById(sec.id);
-      const top = domSection
-        ? domSection.getBoundingClientRect().top + window.scrollY
-        : i * 900;
+      const top = sectionTops[i] ?? i * 900;
       const els = grouped.get(i) ?? [];
-
-      // Temporarily reset transform to read exact unscaled character widths
-      const widths: number[] = [];
+      const secWidths = els.map((el) => widths.get(el) ?? 10);
       let totalWidth = 0;
-      for (const el of els) {
-        const prevTransform = el.style.transform;
-        el.style.transform = 'none';
-        const w = el.getBoundingClientRect().width || el.offsetWidth || 10;
-        el.style.transform = prevTransform;
-        widths.push(w);
+      for (const w of secWidths) {
         totalWidth += w + charSpacing;
       }
       if (els.length > 0) {
@@ -360,7 +384,7 @@ export class ScrollTelemetryComponent {
       let cursor = 0;
       const count = Math.max(1, els.length - 1);
       for (let c = 0; c < els.length; c++) {
-        const w = widths[c];
+        const w = secWidths[c];
         const centerFromRight = cursor + w * 0.5 - totalWidth;
         // Center-aligned offset from anchorRightX (since transform-origin is center)
         const activeOffsetX = centerFromRight - w * 0.5;
@@ -382,10 +406,25 @@ export class ScrollTelemetryComponent {
       });
     }
 
+    const track = this.ticksTrack()?.nativeElement;
+    if (track) {
+      track.style.height = `${docHeight}px`;
+    }
+
+    this.headerH = this.getCssPx('--header-h', 60);
+    this.subbarH = this.getCssPx('--subbar-h', 0);
+    this.railW = this.getCssPx('--rail-w', 60);
+    this.railHeight =
+      this.railEl()?.nativeElement.clientHeight ?? this.railHeight;
+    this.lastFrameKey = '';
     this.sectionMeasures = measures;
   }
 
   private renderFrame(state: ScrollFrameState): void {
+    const key = `${state.scrollY}|${state.limit}|${state.viewportHeight}|${state.viewportWidth}`;
+    if (key === this.lastFrameKey) return;
+    this.lastFrameKey = key;
+
     const track = this.ticksTrack()?.nativeElement;
     const playhead = this.playheadEl()?.nativeElement;
     const rail = this.railEl()?.nativeElement;
@@ -395,7 +434,7 @@ export class ScrollTelemetryComponent {
     }
 
     if (playhead && rail) {
-      const railH = rail.clientHeight || state.viewportHeight;
+      const railH = this.railHeight || state.viewportHeight;
       const playheadY = 6 + state.progress * Math.max(1, railH - 36);
       playhead.style.transform = `translate3d(0, ${playheadY}px, 0)`;
     }
@@ -433,9 +472,9 @@ export class ScrollTelemetryComponent {
     const n = measures.length;
     if (n === 0) return;
 
-    const headerH = this.getCssPx('--header-h', 60);
-    const subbarH = this.getCssPx('--subbar-h', 42);
-    const railW = this.getCssPx('--rail-w', 60);
+    const headerH = this.headerH;
+    const subbarH = this.subbarH;
+    const railW = this.railW;
     const vh = state.viewportHeight;
     const vw = state.viewportWidth;
 

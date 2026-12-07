@@ -38,11 +38,15 @@ export class ScrollRevealDirective implements OnDestroy {
       }
 
       const delay = this.revealDelay();
+
+      // Read layout before writing styles: setting --reveal-delay here used
+      // to invalidate style/layout right before getBoundingClientRect().
+      const rect = host.getBoundingClientRect();
+
       if (delay > 0) {
         host.style.setProperty('--reveal-delay', `${delay}ms`);
       }
 
-      const rect = host.getBoundingClientRect();
       if (rect.top < window.innerHeight * 0.96) {
         if (mode !== 'reveal') {
           host.classList.add(visibleClass);
