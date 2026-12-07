@@ -87,8 +87,8 @@ Real sites rendered inside the portfolio: a selector rail, a browser frame, and 
 ### Install
 
 ```bash
-git clone https://github.com/endermejia/angular20-portfolio-ssr-zoneless.git
-cd angular20-portfolio-ssr-zoneless
+git clone https://github.com/endermejia/angular-portfolio-ssr-zoneless.git
+cd angular-portfolio-ssr-zoneless
 
 bun install
 # or: npm install
