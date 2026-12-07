@@ -476,13 +476,17 @@ html.lenis body {
 
   .mobile-drawer {
     position: fixed;
-    top: var(--header-h);
     left: 0;
     right: 0;
-    z-index: 85;
+    bottom: calc(52px + env(safe-area-inset-bottom));
+    z-index: 94;
     background-color: var(--paper);
-    border-bottom: 1px solid var(--line);
-    transform: translateY(-100%);
+    border-top: 1px solid var(--line);
+    max-height: calc(
+      100svh - var(--header-h) - 52px - env(safe-area-inset-bottom) - 1rem
+    );
+    overflow-y: auto;
+    transform: translateY(calc(100% + 52px + env(safe-area-inset-bottom)));
     opacity: 0;
     pointer-events: none;
     transition:
@@ -494,6 +498,78 @@ html.lenis body {
     transform: translateY(0);
     opacity: 1;
     pointer-events: auto;
+  }
+
+  /* Mobile bottom navigation bar */
+  .mobile-bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 95;
+    height: calc(52px + env(safe-area-inset-bottom));
+    padding: 0 1rem env(safe-area-inset-bottom);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background-color: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+
+  @media (max-width: 1023px) {
+    .page-shell {
+      padding-bottom: calc(52px + env(safe-area-inset-bottom));
+    }
+  }
+
+  .mobile-prefs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mobile-pref-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-width: 0;
+  }
+
+  .mobile-pref-group + .mobile-pref-group {
+    border-left: 1px solid var(--line);
+  }
+
+  .mobile-pref-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.875rem 0.5rem;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.72rem;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .mobile-pref-option + .mobile-pref-option {
+    border-left: 1px solid var(--line-subtle);
+  }
+
+  .mobile-pref-option:hover {
+    background-color: var(--chalk);
+  }
+
+  .mobile-pref-option.is-selected,
+  .mobile-pref-option.is-selected:hover {
+    background-color: var(--solar);
+    color: var(--solar-ink);
   }
 
   /* ─── LightCraft Per-Section Sticky Sub-Header ────────────────────────── */
@@ -766,6 +842,12 @@ html.lenis body {
     user-select: none;
     touch-action: none;
     overflow: hidden;
+  }
+
+  @media (max-width: 1023px) {
+    .telemetry-rail {
+      bottom: calc(52px + env(safe-area-inset-bottom));
+    }
   }
 
   .telemetry-ticks-track {

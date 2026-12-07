@@ -15,11 +15,8 @@
     }
   </nav>
 
-  <!-- Mobile Left: Active Section Marker -->
-  <div class="flex lg:hidden items-center px-3.5 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--ink-muted)] truncate">
-    <span class="text-[color:var(--ink)] font-medium mr-1.5">{{ activeSectionObj().number }}</span>
-    <span class="truncate">/ {{ activeSectionObj().label }}</span>
-  </div>
+  <!-- Mobile left spacer keeps the brand centered without the section readout -->
+  <div class="lg:hidden" aria-hidden="true"></div>
 
   <!-- Center: Solar Yellow Brand Stamp -->
   <a
@@ -80,30 +77,85 @@
         </svg>
       }
     </button>
-    <div class="flex lg:hidden items-center px-2.5 border-l border-[color:var(--line)]">
-      <button
-        type="button"
-        class="mobile-menu-trigger"
-        [class.is-open]="mobileMenuOpen()"
-        [attr.aria-expanded]="mobileMenuOpen()"
-        [attr.aria-label]="
-          mobileMenuOpen()
-            ? ('nav.menu_close' | translate)
-            : ('nav.menu_open' | translate)
-        "
-        (click)="toggleMobileMenu()"
-      >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </button>
-    </div>
   </div>
 </header>
 
-<!-- Mobile Slide-Down Drawer -->
-<div class="mobile-drawer lg:hidden" [class.is-open]="mobileMenuOpen()">
-  <nav class="flex flex-col divide-y divide-[color:var(--line)]" aria-label="Menú móvil">
+<!-- Mobile bottom sheet: preferences, links and sections -->
+<div
+  id="mobile-menu"
+  class="mobile-drawer lg:hidden"
+  [class.is-open]="mobileMenuOpen()"
+  [attr.inert]="mobileMenuOpen() ? null : ''"
+  [attr.aria-hidden]="!mobileMenuOpen()"
+>
+  <div class="mobile-prefs">
+    <div
+      class="mobile-pref-group"
+      role="group"
+      [attr.aria-label]="'home.menu.language' | translate"
+    >
+      <button
+        type="button"
+        class="mobile-pref-option"
+        [class.is-selected]="global.selectedLanguage() === 'es'"
+        [attr.aria-pressed]="global.selectedLanguage() === 'es'"
+        aria-label="Español"
+        (click)="global.setLanguage('es')"
+      >
+        <span class="font-mono text-[11px] font-semibold">ES</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-pref-option"
+        [class.is-selected]="global.selectedLanguage() === 'en'"
+        [attr.aria-pressed]="global.selectedLanguage() === 'en'"
+        aria-label="English"
+        (click)="global.setLanguage('en')"
+      >
+        <span class="font-mono text-[11px] font-semibold">EN</span>
+      </button>
+    </div>
+    <div
+      class="mobile-pref-group"
+      role="group"
+      [attr.aria-label]="'home.menu.theme' | translate"
+    >
+      <button
+        type="button"
+        class="mobile-pref-option"
+        [class.is-selected]="global.selectedTheme() === 'light'"
+        [attr.aria-pressed]="global.selectedTheme() === 'light'"
+        (click)="global.setTheme('light')"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="12" cy="12" r="4.5" />
+          <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+        </svg>
+        <span>{{ 'home.menu.light' | translate }}</span>
+      </button>
+      <button
+        type="button"
+        class="mobile-pref-option"
+        [class.is-selected]="global.selectedTheme() === 'dark'"
+        [attr.aria-pressed]="global.selectedTheme() === 'dark'"
+        (click)="global.setTheme('dark')"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+        <span>{{ 'home.menu.dark' | translate }}</span>
+      </button>
+    </div>
+  </div>
+  <div class="grid grid-cols-3 divide-x divide-[color:var(--line)] border-t border-[color:var(--line)] font-ui text-xs uppercase tracking-[0.08em]">
+    <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="linkedin()" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+    <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="github()" target="_blank" rel="noopener noreferrer">GitHub</a>
+    <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="instagram()" target="_blank" rel="noopener noreferrer">Instagram</a>
+  </div>
+  <nav
+    class="flex flex-col divide-y divide-[color:var(--line)] border-t border-[color:var(--line)]"
+    aria-label="Menú móvil"
+  >
     @for (sec of telemetrySections(); track sec.id) {
       <a
         class="flex items-center justify-between px-5 py-4 font-ui uppercase text-sm tracking-[0.08em] hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-[background-color,color]"
@@ -123,47 +175,32 @@
         <span class="font-mono text-xs opacity-60">→</span>
       </a>
     }
-    <div class="grid grid-cols-2 divide-x divide-[color:var(--line)] font-ui text-xs uppercase tracking-[0.08em]">
-      <button
-        type="button"
-        class="w-full flex items-center justify-center gap-2 py-3.5 hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-[background-color,color]"
-        [attr.aria-label]="'aria.switch_language' | translate"
-        (click)="global.switchLanguage()"
-      >
-        <span class="font-mono text-[11px] font-semibold">
-          {{ global.selectedLanguage() === 'es' ? 'EN' : 'ES' }}
-        </span>
-        <span class="opacity-70">{{ 'home.menu.language' | translate }}</span>
-      </button>
-      <button
-        type="button"
-        class="w-full flex items-center justify-center gap-2 py-3.5 hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-[background-color,color]"
-        [attr.aria-label]="
-          global.selectedTheme() === 'light'
-            ? ('aria.switch_theme_dark' | translate)
-            : ('aria.switch_theme_light' | translate)
-        "
-        (click)="global.switchTheme()"
-      >
-        @if (global.selectedTheme() === 'light') {
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
-        } @else {
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.5" />
-            <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
-          </svg>
-        }
-        <span class="opacity-70">{{ 'home.menu.theme' | translate }}</span>
-      </button>
-    </div>
-    <div class="grid grid-cols-3 divide-x divide-[color:var(--line)] font-ui text-xs uppercase tracking-[0.08em]">
-      <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="linkedin()" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-      <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="github()" target="_blank" rel="noopener noreferrer">GitHub</a>
-      <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="instagram()" target="_blank" rel="noopener noreferrer">Instagram</a>
-    </div>
   </nav>
+</div>
+
+<!-- Mobile bottom navigation bar -->
+<div class="mobile-bottom-bar lg:hidden">
+  <div class="flex items-center gap-1.5 min-w-0 font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--ink-muted)]">
+    <span class="text-[color:var(--ink)] font-medium">{{ activeSectionObj().number }}</span>
+    <span class="truncate">/ {{ activeSectionObj().label }}</span>
+  </div>
+  <button
+    type="button"
+    class="mobile-menu-trigger"
+    [class.is-open]="mobileMenuOpen()"
+    [attr.aria-expanded]="mobileMenuOpen()"
+    aria-controls="mobile-menu"
+    [attr.aria-label]="
+      mobileMenuOpen()
+        ? ('nav.menu_close' | translate)
+        : ('nav.menu_open' | translate)
+    "
+    (click)="toggleMobileMenu()"
+  >
+    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  </button>
 </div>
 
 <!-- ── LIGHTCRAFT TELEMETRY RULER + KINETIC SECTION DOCK ──────────────── -->

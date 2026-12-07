@@ -24,6 +24,8 @@
   "home.hero.personal_projects": "personal projects",
   "home.menu.language": "Language",
   "home.menu.theme": "Theme",
+  "home.menu.light": "Light",
+  "home.menu.dark": "Dark",
   "home.subtitle": "Hi, I'm Gabriel Mejía.\nSenior FrontEnd Developer deeply focused on <span class=\"marker-solar\">Angular</span> and <span class=\"marker-outline\">TypeScript</span> since 2019.\nI engineer fast, accessible, scalable web applications with zoneless change detection, Signals, and SSR — and away from the keyboard you'll find me rock climbing.",
   "home.experience.title": "Experience",
   "home.experience.heading": "Career trajectory",

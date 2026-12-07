@@ -24,6 +24,8 @@
   "home.hero.personal_projects": "proyectos personales",
   "home.menu.language": "Idioma",
   "home.menu.theme": "Tema",
+  "home.menu.light": "Claro",
+  "home.menu.dark": "Oscuro",
   "home.subtitle": "Hola, soy Gabriel Mejía.\nDesarrollador FrontEnd Senior apasionado por <span class=\"marker-solar\">Angular</span> y <span class=\"marker-outline\">TypeScript</span> desde 2019.\nConstruyo interfaces rápidas, accesibles y escalables con arquitectura zoneless, Signals y SSR — y fuera del teclado me encontrarás escalando en roca.",
   "home.experience.title": "Experiencia",
   "home.experience.heading": "Trayectoria profesional",
