@@ -61,6 +61,8 @@ const ODO_STEP_PX = 12;
       (pointermove)="onRailPointerMove($event)"
       (pointerup)="onRailPointerUp($event)"
       (pointercancel)="onRailPointerUp($event)"
+      (pointerenter)="onRailEnter()"
+      (pointerleave)="onRailLeave()"
       (keydown)="onRailKeydown($event)"
     >
       <!-- Virtual 1:1 document tick track -->
@@ -110,7 +112,10 @@ const ODO_STEP_PX = 12;
     </div>
 
     <!-- Kinetic Section-Title Dock & Curved Character Arc Overlay (Desktop) -->
-    <div class="kinetic-dock-layer">
+    <div
+      class="kinetic-dock-layer"
+      [class.is-previewing]="railPreviewTransition()"
+    >
       @for (sec of sectionChars(); track sec.id; let sIdx = $index) {
         <button
           #hitboxEl
@@ -118,6 +123,8 @@ const ODO_STEP_PX = 12;
           class="kinetic-hitbox"
           [attr.aria-label]="sec.number + ' ' + sec.label"
           (click)="jumpToSection(sec.id)"
+          (pointerenter)="keepRailPreview()"
+          (pointerleave)="onRailLabelLeave()"
         ></button>
         @for (ch of sec.chars; track $index; let cIdx = $index) {
           <span
@@ -126,7 +133,8 @@ const ODO_STEP_PX = 12;
             aria-hidden="true"
             [attr.data-sec]="sIdx"
             [attr.data-char]="cIdx"
-          >{{ ch }}</span>
+            >{{ ch }}</span
+          >
         }
       }
     </div>
@@ -138,16 +146,21 @@ export class ScrollTelemetryComponent {
   private readonly smoothScroll = inject(SmoothScrollService);
 
   readonly sections = input.required<TelemetrySection[]>();
-  readonly ariaLabel = input<string>('Indicador interactivo de progreso de scroll');
+  readonly ariaLabel = input<string>(
+    'Indicador interactivo de progreso de scroll',
+  );
 
   private readonly railEl = viewChild<ElementRef<HTMLElement>>('railEl');
-  private readonly ticksTrack = viewChild<ElementRef<HTMLElement>>('ticksTrack');
-  private readonly playheadEl = viewChild<ElementRef<HTMLElement>>('playheadEl');
+  private readonly ticksTrack =
+    viewChild<ElementRef<HTMLElement>>('ticksTrack');
+  private readonly playheadEl =
+    viewChild<ElementRef<HTMLElement>>('playheadEl');
   private readonly digitHundreds =
     viewChild<ElementRef<HTMLElement>>('digitHundreds');
   private readonly digitTens = viewChild<ElementRef<HTMLElement>>('digitTens');
   private readonly digitOnes = viewChild<ElementRef<HTMLElement>>('digitOnes');
-  private readonly hitboxEls = viewChildren<ElementRef<HTMLElement>>('hitboxEl');
+  private readonly hitboxEls =
+    viewChildren<ElementRef<HTMLElement>>('hitboxEl');
   private readonly charEls = viewChildren<ElementRef<HTMLElement>>('charEl');
 
   protected readonly ticks = Array.from({ length: 101 }, (_, i) => i);
@@ -177,6 +190,11 @@ export class ScrollTelemetryComponent {
   private railW = 60;
   private railHeight = 0;
   private lastFrameKey = '';
+  private previewCloseTimer: ReturnType<typeof setTimeout> | undefined;
+  private previewTransitionTimer: ReturnType<typeof setTimeout> | undefined;
+
+  protected readonly railPreviewTransition = signal(false);
+  private readonly railPreview = signal(false);
 
   constructor() {
     effect(() => {
@@ -237,6 +255,8 @@ export class ScrollTelemetryComponent {
         unsub();
         this.resizeObserver?.disconnect();
         this.railObserver?.disconnect();
+        clearTimeout(this.previewCloseTimer);
+        clearTimeout(this.previewTransitionTimer);
         window.removeEventListener('resize', onWindowResize);
       });
     });
@@ -245,6 +265,53 @@ export class ScrollTelemetryComponent {
   protected jumpToSection(id: string): void {
     const headerH = this.getCssPx('--header-h', 60);
     this.smoothScroll.scrollToTarget(`#${id}`, { offset: -headerH });
+  }
+
+  protected onRailEnter(): void {
+    this.cancelRailPreviewClose();
+    this.railPreviewTransition.set(true);
+    if (this.railPreview()) return;
+    this.railPreview.set(true);
+    // Let Angular paint the transition class before applying the new
+    // transforms, otherwise the labels would jump instead of gliding.
+    window.requestAnimationFrame(() => this.renderNow());
+  }
+
+  protected onRailLeave(): void {
+    this.scheduleRailPreviewClose();
+  }
+
+  protected keepRailPreview(): void {
+    this.cancelRailPreviewClose();
+  }
+
+  protected onRailLabelLeave(): void {
+    this.scheduleRailPreviewClose();
+  }
+
+  private scheduleRailPreviewClose(): void {
+    this.cancelRailPreviewClose();
+    this.previewCloseTimer = setTimeout(() => {
+      this.previewCloseTimer = undefined;
+      this.railPreview.set(false);
+      window.requestAnimationFrame(() => {
+        this.renderNow();
+        clearTimeout(this.previewTransitionTimer);
+        this.previewTransitionTimer = setTimeout(() => {
+          this.railPreviewTransition.set(false);
+        }, 320);
+      });
+    }, 220);
+  }
+
+  private cancelRailPreviewClose(): void {
+    clearTimeout(this.previewCloseTimer);
+    this.previewCloseTimer = undefined;
+  }
+
+  private renderNow(): void {
+    this.lastFrameKey = '';
+    this.renderFrame(this.smoothScroll.snapshot());
   }
 
   protected onRailPointerDown(event: PointerEvent): void {
@@ -467,6 +534,39 @@ export class ScrollTelemetryComponent {
     this.updateActiveAndKineticDock(state);
   }
 
+  private renderRailPreview(state: ScrollFrameState, activeId: string): void {
+    const measures = this.sectionMeasures;
+    const n = measures.length;
+    if (n === 0) return;
+
+    const headerH = this.headerH;
+    const railW = this.railW;
+    const railH =
+      this.railHeight || Math.max(1, state.viewportHeight - headerH);
+    const limit = Math.max(1, state.limit);
+    const anchorRightX = state.viewportWidth - railW - 18;
+    const hitboxes = this.hitboxEls();
+
+    for (let i = 0; i < n; i++) {
+      const sec = measures[i];
+      const progress = Math.min(1, Math.max(0, (sec.top - headerH) / limit));
+      const y = headerH + 2 + progress * Math.max(1, railH - 36);
+      const isActive = sec.id === activeId;
+
+      const hitbox = hitboxes[i]?.nativeElement;
+      if (hitbox) {
+        hitbox.style.top = `${(y - 1).toFixed(1)}px`;
+        hitbox.style.height = '34px';
+        hitbox.style.width = `${sec.totalWidth + 12}px`;
+      }
+
+      for (const g of sec.glyphs) {
+        g.el.style.transform = `translate3d(${(anchorRightX + g.activeOffsetX).toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(0deg) scale(1)`;
+        g.el.style.opacity = isActive ? '1' : '0.82';
+      }
+    }
+  }
+
   private updateActiveAndKineticDock(state: ScrollFrameState): void {
     const measures = this.sectionMeasures;
     const n = measures.length;
@@ -507,6 +607,11 @@ export class ScrollTelemetryComponent {
 
     if (vw < 1120) return;
 
+    if (this.railPreview()) {
+      this.renderRailPreview(state, activeId);
+      return;
+    }
+
     const anchorRightX = vw - railW - 18;
     // Start cleanly below both global header AND sticky section subbar
     const topDockStartY = headerH + subbarH + 16;
@@ -528,11 +633,7 @@ export class ScrollTelemetryComponent {
       if (hitbox) {
         const isCurrentlyActive = pEnter >= 0.5 && pLeave < 0.5;
         const boxY =
-          pEnter < 0.5
-            ? bottomSlotY
-            : pLeave >= 0.5
-              ? topSlotY
-              : activeSlotY;
+          pEnter < 0.5 ? bottomSlotY : pLeave >= 0.5 ? topSlotY : activeSlotY;
         const boxH = isCurrentlyActive ? 34 : 18;
         const boxW = Math.max(
           74,
@@ -580,7 +681,8 @@ export class ScrollTelemetryComponent {
 
           const startX = anchorRightX + g.dockOffsetX;
           const endX = anchorRightX + g.activeOffsetX;
-          x = startX + (endX - startX) * e + arc * (22 + (1 - g.normIndex) * 14);
+          x =
+            startX + (endX - startX) * e + arc * (22 + (1 - g.normIndex) * 14);
           y =
             bottomSlotY +
             (activeSlotY - bottomSlotY) * e +
