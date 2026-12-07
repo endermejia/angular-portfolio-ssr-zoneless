@@ -216,6 +216,11 @@ export class HomeComponent {
     return months < 0 ? years - 1 : years;
   });
 
+  protected readonly companiesCount = computed(() => {
+    const companies = new Set(this.experiences().map((exp) => exp.company));
+    return companies.size;
+  });
+
   protected readonly experiences = signal<Experience[]>([
     {
       id: 'inetum',
@@ -478,5 +483,9 @@ export class HomeComponent {
 
   protected formatIndex(index: number): string {
     return String(index + 1).padStart(2, '0');
+  }
+
+  protected pad2(value: number): string {
+    return String(value).padStart(2, '0');
   }
 }

@@ -53,7 +53,7 @@
     </a>
     <button
       type="button"
-      class="header-cell-btn"
+      class="header-cell-btn hidden lg:inline-flex"
       [attr.aria-label]="'aria.switch_language' | translate"
       (click)="global.switchLanguage()"
     >
@@ -61,7 +61,7 @@
     </button>
     <button
       type="button"
-      class="header-cell-btn"
+      class="header-cell-btn hidden lg:inline-flex"
       [attr.aria-label]="
         global.selectedTheme() === 'light'
           ? ('aria.switch_theme_dark' | translate)
@@ -123,6 +123,41 @@
         <span class="font-mono text-xs opacity-60">→</span>
       </a>
     }
+    <div class="grid grid-cols-2 divide-x divide-[color:var(--line)] font-ui text-xs uppercase tracking-[0.08em]">
+      <button
+        type="button"
+        class="w-full flex items-center justify-center gap-2 py-3.5 hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-[background-color,color]"
+        [attr.aria-label]="'aria.switch_language' | translate"
+        (click)="global.switchLanguage()"
+      >
+        <span class="font-mono text-[11px] font-semibold">
+          {{ global.selectedLanguage() === 'es' ? 'EN' : 'ES' }}
+        </span>
+        <span class="opacity-70">{{ 'home.menu.language' | translate }}</span>
+      </button>
+      <button
+        type="button"
+        class="w-full flex items-center justify-center gap-2 py-3.5 hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)] transition-[background-color,color]"
+        [attr.aria-label]="
+          global.selectedTheme() === 'light'
+            ? ('aria.switch_theme_dark' | translate)
+            : ('aria.switch_theme_light' | translate)
+        "
+        (click)="global.switchTheme()"
+      >
+        @if (global.selectedTheme() === 'light') {
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+        } @else {
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+            <circle cx="12" cy="12" r="4.5" />
+            <path d="M12 2v2.5M12 19.5V22M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M2 12h2.5M19.5 12H22M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77" />
+          </svg>
+        }
+        <span class="opacity-70">{{ 'home.menu.theme' | translate }}</span>
+      </button>
+    </div>
     <div class="grid grid-cols-3 divide-x divide-[color:var(--line)] font-ui text-xs uppercase tracking-[0.08em]">
       <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="linkedin()" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       <a class="py-3.5 text-center hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]" [href]="github()" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -251,23 +286,23 @@
                 +{{ totalYearsExperience() }}
               </div>
               <div class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.08em] text-[color:var(--ink-muted)] mt-1">
-                {{ 'home.experience.years' | translate }}
+                {{ 'home.hero.experience_years' | translate }}
               </div>
             </div>
             <div>
               <div class="font-display text-3xl md:text-4xl leading-none tabular-nums">
-                0{{ projects().length }}
+                {{ pad2(companiesCount()) }}
               </div>
               <div class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.08em] text-[color:var(--ink-muted)] mt-1">
-                {{ 'home.projects.title' | translate }}
+                {{ 'home.hero.companies' | translate }}
               </div>
             </div>
             <div>
               <div class="font-display text-3xl md:text-4xl leading-none tabular-nums">
-                22
+                {{ pad2(projects().length) }}
               </div>
               <div class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.08em] text-[color:var(--ink-muted)] mt-1">
-                Angular SSR
+                {{ 'home.hero.personal_projects' | translate }}
               </div>
             </div>
           </div>
@@ -316,12 +351,16 @@
             >
               <!-- Period & Duration -->
               <div class="font-mono text-xs tabular-nums">
-                <div class="text-[color:var(--ink)] font-medium">
-                  {{ exp.startDate | expDate: global.selectedLanguage() }} —
+                <div class="flex flex-wrap items-center gap-x-1 gap-y-1.5 text-[color:var(--ink)] font-medium">
+                  <span class="whitespace-nowrap">
+                    {{ exp.startDate | expDate: global.selectedLanguage() }} —
+                  </span>
                   @if (exp.endDate) {
-                    {{ exp.endDate | expDate: global.selectedLanguage() }}
+                    <span class="whitespace-nowrap">
+                      {{ exp.endDate | expDate: global.selectedLanguage() }}
+                    </span>
                   } @else {
-                    <span class="bg-[color:var(--solar)] text-[color:var(--solar-ink)] px-1.5 py-0.5 border border-[color:var(--line-strong)]">
+                    <span class="inline-block whitespace-nowrap leading-none bg-[color:var(--solar)] text-[color:var(--solar-ink)] px-1.5 py-0.5 border border-[color:var(--line-strong)]">
                       {{ 'home.experience.present' | translate }}
                     </span>
                   }
