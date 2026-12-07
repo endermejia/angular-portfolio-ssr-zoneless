@@ -194,6 +194,7 @@ export class GithubGraphComponent {
   private readonly dayCache = signal<Record<string, DayCommit[]>>({});
   private hoverTimer: ReturnType<typeof setTimeout> | undefined;
   private closeTimer: ReturnType<typeof setTimeout> | undefined;
+  private resizeObserver: ResizeObserver | undefined;
 
   private readonly anchor = signal<{ cx: number; top: number; bottom: number } | null>(null);
   private readonly tipWidth = 320;
@@ -292,16 +293,32 @@ export class GithubGraphComponent {
       this.dayCache.update((c) => ({ ...c, [date]: items }));
     });
 
-    // Show the most recent weeks first on narrow screens.
+    // Show the most recent weeks first on narrow screens. The graph is
+    // deferred and can mount before the contributions arrive; re-pin it
+    // whenever the scroller is resized (e.g. desktop -> mobile in DevTools).
     afterRenderEffect(() => {
       this.weeks();
       const el = this.scroller()?.nativeElement;
-      if (el) el.scrollLeft = el.scrollWidth;
+      if (!el) return;
+      this.scrollToLatest(el);
+      if (!this.resizeObserver && typeof ResizeObserver !== 'undefined') {
+        this.resizeObserver = new ResizeObserver(() => {
+          this.scrollToLatest(el);
+        });
+        this.resizeObserver.observe(el);
+      }
     });
 
     this.destroyRef.onDestroy(() => {
       clearTimeout(this.hoverTimer);
       clearTimeout(this.closeTimer);
+      this.resizeObserver?.disconnect();
+    });
+  }
+
+  private scrollToLatest(el: HTMLElement): void {
+    window.requestAnimationFrame(() => {
+      el.scrollLeft = el.scrollWidth;
     });
   }
 
