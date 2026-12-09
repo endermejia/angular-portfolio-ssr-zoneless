@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   PLATFORM_ID,
   Pipe,
   PipeTransform,
@@ -10,10 +9,8 @@ import {
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TranslatePipe } from '@ngx-translate/core';
 import { GlobalData, SmoothScrollService } from '../../services';
 import { ScrollRevealDirective } from '../../directives/scroll-reveal.directive';
@@ -23,14 +20,10 @@ import {
 } from '../scroll-telemetry/scroll-telemetry';
 import { FooterStageComponent } from '../footer-stage/footer-stage';
 import { GithubGraphComponent } from '../github-graph/github-graph';
-
-@Pipe({ name: 'safeUrl' })
-export class SafeUrlPipe implements PipeTransform {
-  private readonly sanitizer = inject(DomSanitizer);
-  transform(url: string | undefined): SafeResourceUrl {
-    return url ? this.sanitizer.bypassSecurityTrustResourceUrl(url) : '';
-  }
-}
+import {
+  ProjectMockupComponent,
+  ProjectMockupId,
+} from '../project-mockup/project-mockup';
 
 @Pipe({ name: 'expDate' })
 export class ExpDatePipe implements PipeTransform {
@@ -110,9 +103,12 @@ interface Tag {
 }
 
 interface Project {
-  id: string;
+  id: ProjectMockupId;
   name: string;
+  categoryKey: string;
+  taglineKey: string;
   descriptionKey: string;
+  highlightKeys: string[];
   repoUrl: string;
   siteUrl: string;
   siteName: string;
@@ -123,13 +119,13 @@ interface Project {
   selector: 'app-home',
   imports: [
     TranslatePipe,
-    SafeUrlPipe,
     ExpDatePipe,
     ExpDurationPipe,
     ScrollRevealDirective,
     ScrollTelemetryComponent,
     FooterStageComponent,
     GithubGraphComponent,
+    ProjectMockupComponent,
   ],
   templateUrl: './home.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -141,11 +137,6 @@ export class HomeComponent {
 
   protected readonly global = inject(GlobalData);
   protected readonly smoothScroll = inject(SmoothScrollService);
-
-  private readonly stageSection = viewChild<ElementRef<HTMLElement>>(
-    'stageSection',
-  );
-  protected readonly stageVisible = signal(false);
 
   protected readonly github = signal('https://github.com/endermejia');
   protected readonly linkedin = signal(
@@ -193,13 +184,6 @@ export class HomeComponent {
       this.telemetrySections().find((s) => s.id === activeId) ??
       this.telemetrySections()[0]
     );
-  });
-
-  protected readonly currentProjectIndex = signal(0);
-
-  protected readonly currentProject = computed(() => {
-    const projs = this.projects();
-    return projs[this.currentProjectIndex() % projs.length];
   });
 
   protected readonly totalYearsExperience = computed(() => {
@@ -287,7 +271,7 @@ export class HomeComponent {
 
   protected readonly certifications = signal<Certification[]>([
     {
-      title: 'Legacy Responsive Web Design',
+      title: 'Responsive Web Design',
       issuer: 'freeCodeCamp',
       issueDate: 'Oct 2020',
       credentialUrl:
@@ -307,8 +291,15 @@ export class HomeComponent {
   protected readonly projects = signal<Project[]>([
     {
       id: 'climbeast',
-      name: 'ClimBeast | fanatic community',
-      descriptionKey: 'home.projects.desc.climbeast',
+      name: 'ClimBeast',
+      categoryKey: 'home.projects.climbeast.category',
+      taglineKey: 'home.projects.climbeast.tagline',
+      descriptionKey: 'home.projects.climbeast.desc',
+      highlightKeys: [
+        'home.projects.climbeast.h1',
+        'home.projects.climbeast.h2',
+        'home.projects.climbeast.h3',
+      ],
       repoUrl: 'https://github.com/endermejia/local-walls',
       siteUrl: 'https://climbeast.com',
       siteName: 'climbeast.com',
@@ -332,8 +323,15 @@ export class HomeComponent {
     },
     {
       id: 'nhoanoir',
-      name: 'Nhoa Noir | Fotografía',
-      descriptionKey: 'home.projects.desc.nhoanoir',
+      name: 'Nhoa Noir',
+      categoryKey: 'home.projects.nhoanoir.category',
+      taglineKey: 'home.projects.nhoanoir.tagline',
+      descriptionKey: 'home.projects.nhoanoir.desc',
+      highlightKeys: [
+        'home.projects.nhoanoir.h1',
+        'home.projects.nhoanoir.h2',
+        'home.projects.nhoanoir.h3',
+      ],
       repoUrl: 'https://github.com/endermejia/astro-photographer',
       siteUrl: 'https://www.nhoasanchez.com/',
       siteName: 'nhoasanchez.com',
@@ -348,7 +346,14 @@ export class HomeComponent {
     {
       id: 'clubescalada',
       name: 'Club Escalada Costa Blanca',
-      descriptionKey: 'home.projects.desc.clubescalada',
+      categoryKey: 'home.projects.clubescalada.category',
+      taglineKey: 'home.projects.clubescalada.tagline',
+      descriptionKey: 'home.projects.clubescalada.desc',
+      highlightKeys: [
+        'home.projects.clubescalada.h1',
+        'home.projects.clubescalada.h2',
+        'home.projects.clubescalada.h3',
+      ],
       repoUrl: 'https://github.com/endermejia/club-escalada-costa-blanca',
       siteUrl: 'https://clubescaladacostablanca.com/#/blog',
       siteName: 'clubescaladacostablanca.com',
@@ -359,8 +364,15 @@ export class HomeComponent {
     },
     {
       id: 'sergiosolbes',
-      name: 'Sergio Solbes',
-      descriptionKey: 'home.projects.desc.sergiosolbes',
+      name: 'Sergio Solbes Ferri',
+      categoryKey: 'home.projects.sergiosolbes.category',
+      taglineKey: 'home.projects.sergiosolbes.tagline',
+      descriptionKey: 'home.projects.sergiosolbes.desc',
+      highlightKeys: [
+        'home.projects.sergiosolbes.h1',
+        'home.projects.sergiosolbes.h2',
+        'home.projects.sergiosolbes.h3',
+      ],
       repoUrl: 'https://github.com/endermejia/sergio-solbes',
       siteUrl: 'https://www.sergio-solbes-ferri.com/',
       siteName: 'sergio-solbes-ferri.com',
@@ -392,29 +404,6 @@ export class HomeComponent {
       if (!isPlatformBrowser(this.platformId)) return;
       void this.smoothScroll.init();
 
-      // Load the live project iframe only when the stage gets close to the
-      // viewport: third-party previews are heavy and must stay off the
-      // critical path of the first paint.
-      const stage = this.stageSection()?.nativeElement;
-      if (stage && typeof IntersectionObserver !== 'undefined') {
-        const observer = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting) {
-                this.stageVisible.set(true);
-                observer.disconnect();
-                break;
-              }
-            }
-          },
-          { rootMargin: '600px 0px' },
-        );
-        observer.observe(stage);
-        this.destroyRef.onDestroy(() => observer.disconnect());
-      } else {
-        this.stageVisible.set(true);
-      }
-
       this.destroyRef.onDestroy(() => {
         this.smoothScroll.destroy();
       });
@@ -436,23 +425,6 @@ export class HomeComponent {
 
     if (isPlatformBrowser(this.platformId)) {
       window.requestAnimationFrame(() => this.smoothScroll.resize());
-    }
-  }
-
-  protected nextProject(): void {
-    const total = this.projects().length;
-    this.currentProjectIndex.update((i) => (i + 1) % total);
-  }
-
-  protected prevProject(): void {
-    const total = this.projects().length;
-    this.currentProjectIndex.update((i) => (i - 1 + total) % total);
-  }
-
-  protected selectProject(index: number, scrollToStage = false): void {
-    this.currentProjectIndex.set(index);
-    if (scrollToStage) {
-      this.scrollTo('#project-stage', -108);
     }
   }
 

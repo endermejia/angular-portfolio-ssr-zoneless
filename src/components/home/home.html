@@ -467,7 +467,7 @@
     </section>
 
     <!-- ════════════════════════════════════════════════════════════════════
-         03 / PROJECTS (Live Interactive Stage + Hairline Project Matrix)
+         03 / PROJECTS (Presentation Mockups & Editorial Case Studies)
          ════════════════════════════════════════════════════════════════════ -->
     <section id="projects" class="section-block">
       <!-- Registration Crosshairs + Animated Rule + Heading -->
@@ -488,141 +488,123 @@
         </div>
       </div>
 
-      <!-- PART A: Interactive Live Stage (no appReveal transform to keep iframe stacking clean) -->
-      <div #stageSection id="project-stage" class="border-t border-[color:var(--line)] content-gutter">
-        <!-- Stage Top Control Chrome -->
-        <div class="border-b border-[color:var(--line)] px-5 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3 bg-[color:var(--chalk)]">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="px-2 py-0.5 border border-[color:var(--line-strong)] bg-[color:var(--solar)] text-[color:var(--solar-ink)] font-mono text-[10px] font-semibold uppercase tracking-[0.08em] shrink-0">
-              {{ formatIndex(currentProjectIndex()) }} / {{ formatIndex(projects().length - 1) }}
-            </span>
-            <span class="font-mono text-xs text-[color:var(--ink)] truncate">
-              {{ currentProject().siteName }}
-            </span>
-          </div>
+      <!-- Editorial Project Showcase Plates -->
+      <div class="border-t border-[color:var(--line)] content-gutter divide-y divide-[color:var(--line)]">
+        @for (p of projects(); track p.id; let i = $index) {
+          <article class="project-plate" appReveal [revealDelay]="i * 70">
+            <!-- Top Plate Metadata Bar -->
+            <div class="border-b border-[color:var(--line)] px-5 md:px-8 py-3 flex flex-wrap items-center justify-between gap-3 bg-[color:var(--chalk)]">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="px-2 py-0.5 border border-[color:var(--line-strong)] bg-[color:var(--solar)] text-[color:var(--solar-ink)] font-mono text-[10px] font-semibold uppercase tracking-[0.08em] tabular-nums shrink-0">
+                  {{ formatIndex(i) }} / {{ formatIndex(projects().length - 1) }}
+                </span>
+                <span class="font-mono text-[11px] uppercase tracking-[0.1em] text-[color:var(--ink-muted)] truncate">
+                  {{ p.categoryKey | translate }}
+                </span>
+              </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              class="nav-radio-dot hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]"
-              [attr.aria-label]="'home.projects.prev' | translate"
-              (click)="prevProject()"
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              class="nav-radio-dot hover:bg-[color:var(--solar)] hover:text-[color:var(--solar-ink)]"
-              [attr.aria-label]="'home.projects.next' | translate"
-              (click)="nextProject()"
-            >
-              →
-            </button>
-            <a
-              class="sb-pill sb-pill--sm"
-              [href]="currentProject().repoUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub ↗
-            </a>
-            <a
-              class="sb-pill sb-pill--sm sb-pill--solar"
-              [href]="currentProject().siteUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {{ 'home.projects.open_site' | translate }} ↗
-            </a>
-          </div>
-        </div>
-
-        <!-- Mobile project chips (horizontal scroll) -->
-        <div class="lg:hidden border-b border-[color:var(--line)] bg-[color:var(--paper)] overflow-x-auto" data-lenis-prevent>
-          <div class="flex gap-2 px-5 py-3 w-max">
-            @for (p of projects(); track p.id; let i = $index) {
-              <button
-                type="button"
-                class="sb-pill sb-pill--sm"
-                [class.sb-pill--solar]="i === currentProjectIndex()"
-                [attr.aria-pressed]="i === currentProjectIndex()"
-                (click)="selectProject(i)"
+              <a
+                class="font-mono text-xs text-[color:var(--ink)] hover:text-[color:var(--solar)] transition-colors truncate"
+                [href]="p.siteUrl"
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                {{ p.name.split(' | ')[0] }}
-              </button>
-            }
-          </div>
-        </div>
-
-        <!-- Stage Body: Selector Rail (desktop) + Live Browser Frame -->
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <!-- Live Iframe Preview Frame (first on mobile) -->
-          <div class="lg:col-span-8 lg:order-2 bg-[color:var(--chalk)] p-2 md:p-5 flex flex-col">
-            <div
-              class="stage-iframe-shell border border-[color:var(--line-strong)] flex-1"
-              data-lenis-prevent
-            >
-              @if (stageVisible()) {
-                <iframe
-                  [src]="currentProject().siteUrl | safeUrl"
-                  loading="lazy"
-                  [title]="currentProject().name + ' preview'"
-                ></iframe>
-              } @else {
-                <div class="stage-preview-placeholder" aria-hidden="true">
-                  <span>// live preview</span>
-                </div>
-              }
+                {{ p.siteName }} ↗
+              </a>
             </div>
-          </div>
 
-          <!-- Selector Index + details -->
-          <div class="lg:col-span-4 lg:order-1 border-t lg:border-t-0 lg:border-r border-[color:var(--line)] flex flex-col justify-between bg-[color:var(--paper)]">
-            <div class="hidden lg:block divide-y divide-[color:var(--line-subtle)]">
-              @for (p of projects(); track p.id; let i = $index) {
-                <button
-                  type="button"
-                  class="w-full text-left px-5 py-3.5 flex items-center justify-between gap-3 transition-colors"
-                  [class.bg-[color:var(--solar)]]="i === currentProjectIndex()"
-                  [class.text-[color:var(--solar-ink)]]="i === currentProjectIndex()"
-                  [class.hover:bg-[color:var(--chalk)]]="i !== currentProjectIndex()"
-                  (click)="selectProject(i)"
-                >
-                  <span class="flex items-center gap-3 min-w-0">
-                    <span class="font-mono text-[11px] tabular-nums opacity-70 shrink-0">
-                      {{ formatIndex(i) }}
-                    </span>
-                    <span class="font-ui font-medium text-sm truncate">
+            <!-- Asymmetric 12-Col Spread: Presentation Mockup + Narrative Copy -->
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+              <!-- Presentation Mockup Stage (7 cols, alternates left/right on desktop) -->
+              <div
+                class="lg:col-span-7 bg-[color:var(--chalk)] p-4 md:p-7 lg:p-9 flex items-center justify-center border-b lg:border-b-0 border-[color:var(--line)]"
+                [class.lg:order-2]="i % 2 === 1"
+                [class.lg:border-l]="i % 2 === 1"
+                [class.lg:border-r]="i % 2 === 0"
+              >
+                <app-project-mockup
+                  [projectId]="p.id"
+                  [projectName]="p.name"
+                  class="w-full"
+                />
+              </div>
+
+              <!-- Editorial Description & Highlights (5 cols) -->
+              <div
+                class="lg:col-span-5 p-5 md:p-8 flex flex-col justify-between gap-6 bg-[color:var(--paper)]"
+                [class.lg:order-1]="i % 2 === 1"
+              >
+                <div class="space-y-4">
+                  <div class="space-y-2">
+                    <h3 class="font-display text-3xl md:text-4xl text-[color:var(--ink)] leading-none">
                       {{ p.name }}
-                    </span>
-                  </span>
-                  <span class="font-mono text-xs shrink-0" aria-hidden="true">
-                    {{ i === currentProjectIndex() ? '●' : '○' }}
-                  </span>
-                </button>
-              }
-            </div>
+                    </h3>
+                    <p class="font-ui font-semibold text-sm md:text-base text-[color:var(--ink)] leading-snug">
+                      {{ p.taglineKey | translate }}
+                    </p>
+                  </div>
 
-            <div class="p-5 lg:border-t border-[color:var(--line)] bg-[color:var(--chalk)] space-y-3">
-              <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--ink-muted)]">
-                {{ 'home.projects.stage_label' | translate }}
-              </p>
-              <p class="font-editorial text-xs text-[color:var(--ink)]">
-                {{ currentProject().descriptionKey | translate }}
-              </p>
-              <div class="flex flex-wrap gap-1.5">
-                @for (t of currentProject().tags; track t.name) {
-                  <span class="sb-chip">
-                    @if (t.icon) {
-                      <img [src]="t.icon" [alt]="t.name" class="w-3 h-3 object-contain" loading="lazy" />
+                  <p class="font-editorial text-xs md:text-sm text-[color:var(--ink-muted)]">
+                    {{ p.descriptionKey | translate }}
+                  </p>
+
+                  <!-- Structured Key Highlights -->
+                  <div class="pt-3 border-t border-[color:var(--line-subtle)] space-y-2">
+                    <p class="font-mono text-[10px] uppercase tracking-[0.12em] text-[color:var(--ink-muted)]">
+                      {{ 'home.projects.highlights_label' | translate }}
+                    </p>
+                    <ul class="space-y-2">
+                      @for (hKey of p.highlightKeys; track hKey) {
+                        <li class="flex items-start gap-2.5 font-editorial text-xs text-[color:var(--ink)]">
+                          <span
+                            class="w-1.5 h-1.5 mt-[0.55em] bg-[color:var(--solar)] shrink-0"
+                            aria-hidden="true"
+                          ></span>
+                          <span>{{ hKey | translate }}</span>
+                        </li>
+                      }
+                    </ul>
+                  </div>
+                </div>
+
+                <!-- Stack + Direct Action Pills -->
+                <div class="pt-4 border-t border-[color:var(--line-subtle)] space-y-4">
+                  <div class="flex flex-wrap gap-1.5">
+                    @for (t of p.tags; track t.name) {
+                      <span class="sb-chip">
+                        @if (t.icon) {
+                          <img [src]="t.icon" [alt]="t.name" class="w-3 h-3 object-contain" loading="lazy" />
+                        }
+                        <span>{{ t.name }}</span>
+                      </span>
                     }
-                    <span>{{ t.name }}</span>
-                  </span>
-                }
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2.5">
+                    <a
+                      class="sb-pill sb-pill--sm sb-pill--solar"
+                      [href]="p.siteUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{{ 'home.projects.open_site' | translate }}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                    <a
+                      class="sb-pill sb-pill--sm"
+                      [href]="p.repoUrl"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{{ 'home.projects.view_code' | translate }}</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
+          </article>
+        }
       </div>
     </section>
 

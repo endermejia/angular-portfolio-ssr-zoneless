@@ -695,7 +695,8 @@ html.lenis body {
     line-height: 1.2;
   }
 
-  [theme="dark"] img[src*="nextdotjs"] {
+  [theme="dark"] img[src*="nextdotjs"],
+  [theme="dark"] img[src*="simpleicons.org/angular"] {
     filter: invert(1) brightness(1.8);
   }
 
@@ -800,16 +801,34 @@ html.lenis body {
     color: inherit;
     padding: 1.35rem 1.25rem;
     display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.75rem 1.5rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem 1rem;
     align-items: center;
     transition: background-color 0.16s ease;
+  }
+
+  .exp-row-trigger > :not(:last-child) {
+    grid-column: 1;
+  }
+
+  .exp-row-trigger > :last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    justify-self: end;
   }
 
   @media (min-width: 768px) {
     .exp-row-trigger {
       padding: 1.65rem 2rem;
       grid-template-columns: 180px 1.25fr 1fr auto;
+      gap: 0.75rem 1.5rem;
+    }
+
+    .exp-row-trigger > :not(:last-child),
+    .exp-row-trigger > :last-child {
+      grid-column: auto;
+      grid-row: auto;
     }
   }
 
@@ -1032,51 +1051,140 @@ html.lenis body {
       opacity 180ms ease;
   }
 
-  /* ─── Project Live Stage (isolated below sticky chrome) ───────────────── */
-  .stage-iframe-shell {
-    position: relative;
-    z-index: 1;
-    isolation: isolate;
-    width: 100%;
-    height: min(78svh, 680px);
-    min-height: 420px;
+  /* ─── Project Presentation Mockup Stage ───────────────────────────────── */
+  .project-plate {
     background-color: var(--paper);
-    overflow: hidden;
   }
 
-  @media (min-width: 1024px) {
-    .stage-iframe-shell {
-      height: auto;
-      aspect-ratio: 16 / 10;
-      min-height: 480px;
+  .mockup-stage {
+    position: relative;
+    width: 100%;
+    padding: 1.35rem 1.1rem 2rem;
+    border: 1px solid var(--line);
+    background-color: var(--paper);
+    background-image: radial-gradient(var(--line-subtle) 1px, transparent 1px);
+    background-size: 16px 16px;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  @media (min-width: 768px) {
+    .mockup-stage {
+      padding: 2rem 2rem 2.5rem;
     }
   }
 
-  .stage-iframe-shell iframe {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: 100%;
-    border: none;
-    display: block;
-    background-color: #ffffff;
+  .mockup-corner {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1;
+    color: var(--ink-muted);
+    opacity: 0.65;
+    pointer-events: none;
   }
 
-  .stage-preview-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  .mockup-corner--tl {
+    top: 8px;
+    left: 10px;
+  }
+
+  .mockup-corner--tr {
+    top: 8px;
+    right: 10px;
+  }
+
+  .mockup-corner--bl {
+    bottom: 8px;
+    left: 10px;
+  }
+
+  .mockup-corner--br {
+    bottom: 8px;
+    right: 10px;
+  }
+
+  .mockup-composition {
+    position: relative;
     width: 100%;
-    height: 100%;
-    min-height: inherit;
-    color: var(--ink-muted);
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    padding-bottom: 1.25rem;
+    padding-right: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .mockup-composition {
+      padding-bottom: 1.75rem;
+      padding-right: 2.5rem;
+    }
+  }
+
+  .mockup-desktop {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    aspect-ratio: 16 / 10;
     background-color: var(--chalk);
-    background-image: radial-gradient(var(--line-subtle) 1px, transparent 1px);
-    background-size: 18px 18px;
+    border: 1px solid var(--line-strong);
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mockup-mobile {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    width: 96px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (min-width: 640px) {
+    .mockup-mobile {
+      width: 122px;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .mockup-mobile {
+      width: 138px;
+    }
+  }
+
+  .mockup-mobile-bezel {
+    position: relative;
+    padding: 4px;
+    border-radius: 14px;
+    background-color: #141413;
+    border: 1px solid var(--line-strong);
+  }
+
+  .mockup-mobile-notch {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28%;
+    height: 3px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.28);
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .mockup-mobile-screen {
+    width: 100%;
+    aspect-ratio: 9 / 19;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: var(--chalk);
+  }
+
+  .project-plate:hover .mockup-desktop {
+    transform: translate3d(-2px, -2px, 0);
+  }
+
+  .project-plate:hover .mockup-mobile {
+    transform: translate3d(3px, -5px, 0);
   }
 
   /* ─── GitHub contribution graph ───────────────────────────────────────── */
@@ -1223,7 +1331,10 @@ html.lenis body {
     transition: none !important;
   }
 
-  .odometer-strip {
+  .odometer-strip,
+  .mockup-desktop,
+  .mockup-mobile {
     transition: none !important;
+    transform: none !important;
   }
 }
