@@ -278,7 +278,7 @@ html.lenis body {
     color: var(--ink);
     border-top: 1px solid var(--line);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: stretch;
   }
 
@@ -294,6 +294,7 @@ html.lenis body {
       padding-bottom: 0;
       border-top: 0;
       border-bottom: 1px solid var(--line);
+      grid-template-columns: minmax(0, 1fr) auto auto;
     }
   }
 
@@ -388,9 +389,10 @@ html.lenis body {
     display: flex;
     align-items: center;
     justify-content: center;
+    order: -1;
     background-color: var(--solar);
     color: var(--solar-ink);
-    border-left: 1px solid var(--line);
+    border-left: 0;
     border-right: 1px solid var(--line);
     padding: 0 0.85rem;
     text-decoration: none;
@@ -411,6 +413,13 @@ html.lenis body {
     .header-brand {
       padding: 0 1.25rem;
       font-size: 0.84rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .header-brand {
+      order: 0;
+      border-left: 1px solid var(--line);
     }
   }
 
@@ -1185,6 +1194,171 @@ html.lenis body {
 
   .project-plate:hover .mockup-mobile {
     transform: translate3d(3px, -5px, 0);
+  }
+
+  .mockup-trigger {
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    text-align: left;
+    cursor: zoom-in;
+  }
+
+  .mockup-zoom-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 3;
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    border: 1px solid var(--line-strong);
+    background-color: var(--paper);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0.9);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      background-color 0.15s ease,
+      color 0.15s ease;
+    pointer-events: none;
+  }
+
+  .mockup-desktop:hover .mockup-zoom-badge,
+  .mockup-desktop:focus-visible .mockup-zoom-badge {
+    opacity: 1;
+    transform: scale(1);
+    background-color: var(--solar);
+    color: var(--solar-ink);
+  }
+
+  /* ─── Mockup Lightbox Dialog (Top-Layer Soft Brutalism) ───────────────── */
+  .mockup-lightbox {
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    max-width: min(94vw, 1120px);
+    max-height: 92dvh;
+    width: fit-content;
+    overflow: visible;
+    color: var(--ink);
+  }
+
+  .mockup-lightbox::backdrop {
+    background-color: rgba(10, 10, 10, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .mockup-lightbox-shell {
+    display: flex;
+    flex-direction: column;
+    max-height: 92dvh;
+    border: 1px solid var(--line-strong);
+    background-color: var(--paper);
+    overflow: hidden;
+  }
+
+  .mockup-lightbox-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--line);
+    background-color: var(--chalk);
+  }
+
+  .mockup-lightbox-tabs {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    background-color: var(--paper);
+  }
+
+  .mockup-lightbox-tab {
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.65rem;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .mockup-lightbox-tab + .mockup-lightbox-tab {
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .mockup-lightbox-tab.is-active {
+    background-color: var(--solar);
+    color: var(--solar-ink);
+  }
+
+  .mockup-lightbox-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid var(--line-strong);
+    background-color: var(--paper);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  .mockup-lightbox-close:hover {
+    background-color: var(--solar);
+    color: var(--solar-ink);
+  }
+
+  .mockup-lightbox-body {
+    padding: 0.85rem;
+    background-color: var(--chalk);
+    background-image: radial-gradient(var(--line-subtle) 1px, transparent 1px);
+    background-size: 16px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+  }
+
+  @media (min-width: 768px) {
+    .mockup-lightbox-body {
+      padding: 1.25rem;
+    }
+  }
+
+  .mockup-lightbox-img {
+    display: block;
+    border: 1px solid var(--line-strong);
+    background-color: var(--paper);
+    object-fit: contain;
+  }
+
+  .mockup-lightbox-img--desktop {
+    width: min(88vw, 1024px);
+    max-height: 76dvh;
+    height: auto;
+  }
+
+  .mockup-lightbox-img--mobile {
+    height: min(76dvh, 720px);
+    max-width: 86vw;
+    width: auto;
+    border-radius: 14px;
   }
 
   /* ─── GitHub contribution graph ───────────────────────────────────────── */
