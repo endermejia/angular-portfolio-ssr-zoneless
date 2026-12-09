@@ -278,7 +278,7 @@ html.lenis body {
     color: var(--ink);
     border-top: 1px solid var(--line);
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: stretch;
   }
 
@@ -297,10 +297,10 @@ html.lenis body {
     }
   }
 
-  /* Mid-desktop (1024px–1439px): give left nav priority so 5 items never clip logo */
-  @media (min-width: 1024px) and (max-width: 1439px) {
+  /* Wide desktop (>= 1440px): center the brand stamp between nav and actions */
+  @media (min-width: 1440px) {
     .site-header {
-      grid-template-columns: minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     }
   }
 
