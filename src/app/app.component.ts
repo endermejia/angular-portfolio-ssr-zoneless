@@ -54,15 +54,20 @@ export class AppComponent {
     const appTitle = 'Gabriel Mejía — Senior Angular 22 Developer';
     const description =
       'Senior Frontend Developer specialized in Angular 22, TypeScript, Signals, SSR and zoneless change detection. Portfolio, live projects, experience and contact.';
+    const siteUrl = 'https://www.gabrimejia.com/';
+    const imageUrl = 'https://www.gabrimejia.com/avatar.webp';
 
     this.title.setTitle(appTitle);
 
     this.meta.updateTag({ name: 'description', content: description });
     this.meta.updateTag({ property: 'og:title', content: appTitle });
     this.meta.updateTag({ property: 'og:description', content: description });
-    this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ name: 'twitter:card', content: 'summary' });
+    this.meta.updateTag({ property: 'og:type', content: 'profile' });
+    this.meta.updateTag({ property: 'og:url', content: siteUrl });
+    this.meta.updateTag({ property: 'og:image', content: imageUrl });
+    this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     this.meta.updateTag({ name: 'twitter:title', content: appTitle });
     this.meta.updateTag({ name: 'twitter:description', content: description });
+    this.meta.updateTag({ name: 'twitter:image', content: imageUrl });
   }
 }
