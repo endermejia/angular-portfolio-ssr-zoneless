@@ -402,7 +402,7 @@ export class HomeComponent {
   constructor() {
     afterNextRender(() => {
       if (!isPlatformBrowser(this.platformId)) return;
-      void this.smoothScroll.init();
+      this.smoothScroll.init();
 
       this.destroyRef.onDestroy(() => {
         this.smoothScroll.destroy();

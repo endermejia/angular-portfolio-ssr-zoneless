@@ -22,8 +22,10 @@ export class SmoothScrollService {
   private readonly listeners = new Set<FrameListener>();
   private initialized = false;
   private reducedMotion = false;
+  private lenisLoading = false;
   private nativeScrollHandler: (() => void) | null = null;
   private nativeResizeHandler: (() => void) | null = null;
+  private wheelTriggerHandler: (() => void) | null = null;
   private layoutObserver: ResizeObserver | null = null;
 
   // Cached layout values: reading scrollHeight/innerHeight on every animation
@@ -35,7 +37,7 @@ export class SmoothScrollService {
 
   readonly activeSectionId = signal<string>('profile');
 
-  async init(): Promise<void> {
+  init(): void {
     if (!isPlatformBrowser(this.platformId) || this.initialized) return;
     this.initialized = true;
 
@@ -46,38 +48,27 @@ export class SmoothScrollService {
     this.measureLayout();
     this.observeLayout();
 
-    if (!this.reducedMotion) {
-      try {
-        const { default: LenisCtor } = await import('lenis');
-        this.lenis = new LenisCtor({
-          duration: 1.12,
-          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-          orientation: 'vertical',
-          gestureOrientation: 'vertical',
-          smoothWheel: true,
-          wheelMultiplier: 0.95,
-          touchMultiplier: 1.5,
-        });
-        // Lenis keeps its own limit up to date on resize; start the
-        // listeners once the instance is ready.
-        this.lenis.on('scroll', () => this.emitFrame());
-      } catch {
-        this.lenis = null;
-      }
-    }
+    // Start with lightweight native passive scroll tracking so initial load
+    // has no extra chunk on the critical path and no idle rAF loop.
+    const handleScroll = (): void => {
+      this.emitFrame();
+    };
+    this.nativeScrollHandler = handleScroll;
+    window.addEventListener('scroll', handleScroll, { passive: true });
 
-    if (this.lenis) {
-      const tick = (time: number): void => {
-        this.lenis?.raf(time);
-        this.rafId = window.requestAnimationFrame(tick);
+    // Defer Lenis until the first wheel gesture on fine-pointer (desktop)
+    // devices; touch devices use native scrolling.
+    const isFinePointer = window.matchMedia('(pointer: fine)').matches;
+    if (!this.reducedMotion && isFinePointer) {
+      const onFirstWheel = (): void => {
+        this.wheelTriggerHandler = null;
+        void this.enableLenis();
       };
-      this.rafId = window.requestAnimationFrame(tick);
-    } else {
-      const handleScroll = (): void => {
-        this.emitFrame();
-      };
-      this.nativeScrollHandler = handleScroll;
-      window.addEventListener('scroll', handleScroll, { passive: true });
+      this.wheelTriggerHandler = onFirstWheel;
+      window.addEventListener('wheel', onFirstWheel, {
+        passive: true,
+        once: true,
+      });
     }
 
     const handleViewport = (): void => {
@@ -88,6 +79,38 @@ export class SmoothScrollService {
     window.addEventListener('resize', handleViewport, { passive: true });
 
     this.emitFrame(true);
+  }
+
+  private async enableLenis(): Promise<void> {
+    if (this.lenis || this.lenisLoading || !this.initialized) return;
+    this.lenisLoading = true;
+    try {
+      const { default: LenisCtor } = await import('lenis');
+      if (!this.initialized) return;
+      this.lenis = new LenisCtor({
+        duration: 1.12,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        orientation: 'vertical',
+        gestureOrientation: 'vertical',
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.5,
+      });
+      if (this.nativeScrollHandler) {
+        window.removeEventListener('scroll', this.nativeScrollHandler);
+        this.nativeScrollHandler = null;
+      }
+      this.lenis.on('scroll', () => this.emitFrame());
+      const tick = (time: number): void => {
+        this.lenis?.raf(time);
+        this.rafId = window.requestAnimationFrame(tick);
+      };
+      this.rafId = window.requestAnimationFrame(tick);
+    } catch {
+      this.lenis = null;
+    } finally {
+      this.lenisLoading = false;
+    }
   }
 
   onFrame(listener: FrameListener): () => void {
@@ -175,6 +198,10 @@ export class SmoothScrollService {
     if (this.nativeResizeHandler && isPlatformBrowser(this.platformId)) {
       window.removeEventListener('resize', this.nativeResizeHandler);
       this.nativeResizeHandler = null;
+    }
+    if (this.wheelTriggerHandler && isPlatformBrowser(this.platformId)) {
+      window.removeEventListener('wheel', this.wheelTriggerHandler);
+      this.wheelTriggerHandler = null;
     }
     this.layoutObserver?.disconnect();
     this.layoutObserver = null;

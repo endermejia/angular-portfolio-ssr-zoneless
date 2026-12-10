@@ -522,11 +522,13 @@
                 [class.lg:border-l]="i % 2 === 1"
                 [class.lg:border-r]="i % 2 === 0"
               >
-                <app-project-mockup
-                  [projectId]="p.id"
-                  [projectName]="p.name"
-                  class="w-full"
-                />
+                @defer (hydrate on viewport) {
+                  <app-project-mockup
+                    [projectId]="p.id"
+                    [projectName]="p.name"
+                    class="w-full"
+                  />
+                }
               </div>
 
               <!-- Editorial Description & Highlights (5 cols) -->
@@ -746,11 +748,13 @@
   </main>
 
   <!-- ── PANTOMIMA FULL BOUNCING [G] [M] FOOTER + LIVE CLOCK + 2©26 ─────── -->
-  <app-footer-stage
-    [language]="global.selectedLanguage()"
-    [linkedinUrl]="linkedin()"
-    [githubUrl]="github()"
-    [instagramUrl]="instagram()"
-    (scrollTop)="scrollToTop()"
-  />
+  @defer (hydrate on viewport) {
+    <app-footer-stage
+      [language]="global.selectedLanguage()"
+      [linkedinUrl]="linkedin()"
+      [githubUrl]="github()"
+      [instagramUrl]="instagram()"
+      (scrollTop)="scrollToTop()"
+    />
+  }
 </div>

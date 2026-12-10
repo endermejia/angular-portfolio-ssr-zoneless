@@ -33,7 +33,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/anton-inline.css", "src/styles.css"],
+            "styles": ["src/styles.css"],
             "scripts": [],
             "server": "src/main.server.ts",
             "prerender": true,
@@ -99,7 +99,7 @@
                 "input": "public"
               }
             ],
-            "styles": ["src/anton-inline.css", "src/styles.css"],
+            "styles": ["src/styles.css"],
             "scripts": []
           }
         },

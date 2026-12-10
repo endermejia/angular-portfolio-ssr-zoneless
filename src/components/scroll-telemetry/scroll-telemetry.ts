@@ -411,24 +411,31 @@ export class ScrollTelemetryComponent {
         : null;
     });
 
-    const chars = this.charEls().map((r) => r.nativeElement);
+    const isDesktopDock = window.innerWidth >= 1120;
     const grouped = new Map<number, HTMLElement[]>();
-    for (const el of chars) {
-      const sIdx = Number(el.dataset['sec']);
-      const list = grouped.get(sIdx) ?? [];
-      list.push(el);
-      grouped.set(sIdx, list);
-    }
-
-    const previousTransforms = chars.map((el) => el.style.transform);
-    for (const el of chars) el.style.transform = 'none';
     const widths = new Map<HTMLElement, number>();
-    for (const el of chars) {
-      widths.set(el, el.getBoundingClientRect().width || el.offsetWidth || 10);
+
+    if (isDesktopDock) {
+      const chars = this.charEls().map((r) => r.nativeElement);
+      for (const el of chars) {
+        const sIdx = Number(el.dataset['sec']);
+        const list = grouped.get(sIdx) ?? [];
+        list.push(el);
+        grouped.set(sIdx, list);
+      }
+
+      const previousTransforms = chars.map((el) => el.style.transform);
+      for (const el of chars) el.style.transform = 'none';
+      for (const el of chars) {
+        widths.set(
+          el,
+          el.getBoundingClientRect().width || el.offsetWidth || 10,
+        );
+      }
+      chars.forEach((el, index) => {
+        el.style.transform = previousTransforms[index];
+      });
     }
-    chars.forEach((el, index) => {
-      el.style.transform = previousTransforms[index];
-    });
 
     const dockScale = 0.44;
     const charSpacing = 0.8;
