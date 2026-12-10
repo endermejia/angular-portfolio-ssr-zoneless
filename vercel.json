@@ -10,11 +10,5 @@
         }
       ]
     }
-  ],
-  "proxy": {
-    "entrypoint": "proxy.ts",
-    "matcher": [
-      "/((?!fonts/|projects/|i18n/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|favicon\\.ico$|avatar\\.webp$|main-[^/]+\\.js$|chunk-[^/]+\\.js$|styles-[^/]+\\.css$).*)"
-    ]
-  }
+  ]
 }

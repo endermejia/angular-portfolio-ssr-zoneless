@@ -1,18 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
-import proxy, { wantsMarkdown } from './proxy';
+import middleware from './middleware.js';
 
-describe('Vercel Routing Middleware (proxy.ts)', () => {
-  test('detects text/markdown in Accept header', () => {
-    expect(wantsMarkdown('text/markdown')).toBe(true);
-    expect(wantsMarkdown('text/markdown, text/html;q=0.9')).toBe(true);
-    expect(wantsMarkdown('text/html,application/xhtml+xml')).toBe(false);
-    expect(wantsMarkdown('*/*')).toBe(false);
-    expect(wantsMarkdown(null)).toBe(false);
-  });
-
+describe('Vercel Edge Middleware (middleware.js)', () => {
   test('serves Markdown with Vary: Accept on GET / when Accept: text/markdown', async () => {
-    const res = proxy(
+    const res = middleware(
       new Request('https://www.gabrimejia.com/', {
         headers: { Accept: 'text/markdown' },
       }),
@@ -27,7 +19,7 @@ describe('Vercel Routing Middleware (proxy.ts)', () => {
   });
 
   test('passes through HTML with Vary: Accept on GET / when Accept: text/html', () => {
-    const res = proxy(
+    const res = middleware(
       new Request('https://www.gabrimejia.com/', {
         headers: { Accept: 'text/html' },
       }),
@@ -37,7 +29,7 @@ describe('Vercel Routing Middleware (proxy.ts)', () => {
   });
 
   test('returns real HTTP 404 with Markdown body for unknown paths when Accept: text/markdown', async () => {
-    const res = proxy(
+    const res = middleware(
       new Request('https://www.gabrimejia.com/some-path-that-does-not-exist', {
         headers: { Accept: 'text/markdown' },
       }),
@@ -52,7 +44,7 @@ describe('Vercel Routing Middleware (proxy.ts)', () => {
   });
 
   test('returns real HTTP 404 with HTML body for unknown paths when Accept: text/html', async () => {
-    const res = proxy(
+    const res = middleware(
       new Request('https://www.gabrimejia.com/does-not-exist', {
         headers: { Accept: 'text/html' },
       }),

@@ -1,4 +1,4 @@
-export const PORTFOLIO_MARKDOWN = `# Gabriel Mejía — Senior Angular 22 Developer
+const PORTFOLIO_MARKDOWN = `# Gabriel Mejía — Senior Angular 22 Developer
 
 > Senior Frontend Developer based in Asturias, Spain, specializing in Angular 22, TypeScript, Signals, SSR, zoneless change detection, web performance, accessibility (a11y), and internationalization (i18n).
 
@@ -36,16 +36,18 @@ Angular 22 · Signals · Zoneless · SSR · TypeScript · RxJS · Tailwind CSS �
 - [Sergio Solbes Ferri](https://www.sergio-solbes-ferri.com/) ([Source](https://github.com/endermejia/sergio-solbes)) — Astro, Tailwind CSS, TypeScript
 `;
 
-export function wantsMarkdown(acceptHeader: string | null | undefined): boolean {
+export const config = {
+  matcher: [
+    '/((?!fonts/|projects/|i18n/|robots\\.txt$|sitemap\\.xml$|llms\\.txt$|favicon\\.ico$|avatar\\.webp$|main-[^/]+\\.js$|chunk-[^/]+\\.js$|styles-[^/]+\\.css$).*)',
+  ],
+};
+
+function wantsMarkdown(acceptHeader) {
   return Boolean(acceptHeader && /\btext\/markdown\b/i.test(acceptHeader));
 }
 
-export function createNotFoundResponse(
-  pathname: string,
-  markdown: boolean,
-  method = 'GET',
-): Response {
-  const isHead = method.toUpperCase() === 'HEAD';
+function createNotFoundResponse(pathname, markdown, method) {
+  const isHead = (method || 'GET').toUpperCase() === 'HEAD';
   if (markdown) {
     const body = `# 404 Not Found
 
@@ -95,34 +97,42 @@ The requested path \`${pathname}\` does not exist on gabrimejia.com.
   });
 }
 
-export default function proxy(request: Request): Response {
-  const url = new URL(request.url);
-  const acceptMarkdown = wantsMarkdown(request.headers.get('accept'));
+export default function middleware(request) {
+  try {
+    const url = new URL(request.url);
+    const acceptMarkdown = wantsMarkdown(request.headers.get('accept'));
 
-  if (url.pathname === '/' || url.pathname === '/index.html') {
-    if (
-      acceptMarkdown &&
-      (request.method === 'GET' || request.method === 'HEAD')
-    ) {
-      return new Response(
-        request.method === 'HEAD' ? null : PORTFOLIO_MARKDOWN,
-        {
-          status: 200,
-          headers: {
-            'Content-Type': 'text/markdown; charset=utf-8',
-            Vary: 'Accept',
+    if (url.pathname === '/' || url.pathname === '/index.html') {
+      if (
+        acceptMarkdown &&
+        (request.method === 'GET' || request.method === 'HEAD')
+      ) {
+        return new Response(
+          request.method === 'HEAD' ? null : PORTFOLIO_MARKDOWN,
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'text/markdown; charset=utf-8',
+              Vary: 'Accept',
+            },
           },
+        );
+      }
+
+      return new Response(null, {
+        headers: {
+          'x-middleware-next': '1',
+          Vary: 'Accept',
         },
-      );
+      });
     }
 
+    return createNotFoundResponse(url.pathname, acceptMarkdown, request.method);
+  } catch {
     return new Response(null, {
       headers: {
         'x-middleware-next': '1',
-        Vary: 'Accept',
       },
     });
   }
-
-  return createNotFoundResponse(url.pathname, acceptMarkdown, request.method);
 }
