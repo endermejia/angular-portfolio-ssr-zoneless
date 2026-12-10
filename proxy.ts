@@ -1,5 +1,3 @@
-import { next } from '@vercel/functions';
-
 export const PORTFOLIO_MARKDOWN = `# Gabriel Mejía — Senior Angular 22 Developer
 
 > Senior Frontend Developer based in Asturias, Spain, specializing in Angular 22, TypeScript, Signals, SSR, zoneless change detection, web performance, accessibility (a11y), and internationalization (i18n).
@@ -118,8 +116,9 @@ export default function proxy(request: Request): Response {
       );
     }
 
-    return next({
+    return new Response(null, {
       headers: {
+        'x-middleware-next': '1',
         Vary: 'Accept',
       },
     });
